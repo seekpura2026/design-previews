@@ -80,6 +80,7 @@ th{color:var(--muted);font-size:12px;font-weight:600;background:var(--soft)}
 .docpanel{display:none}.docpanel.on{display:block}
 .doc-label{font-size:12px;color:var(--muted);margin:12px 0 4px}
 .full-head{margin-top:22px;padding-top:12px;border-top:1px dashed var(--line);font-size:15px}
+.slice-tag{font-size:11px;color:#52525b;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:4px}
 .foot{margin-top:14px;font-size:12px;color:var(--muted)}
 .mobile-picker{display:none}
 @media (max-width:820px){
