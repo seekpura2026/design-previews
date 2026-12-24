@@ -411,16 +411,21 @@ projects/demo-tray-my/
         nav.querySelectorAll('details').forEach(function(d){ d.open = open; });
       });
     }
-    nav.addEventListener('toggle', function(ev){
-      var d = ev.target;
+    function onNavToggle(ev){
+      var d = ev.currentTarget;
       if (!d || !d.open) return;
       if (d.classList.contains('nav-group')) {
-        nav.querySelectorAll('.nav-group').forEach(function(x){ if (x !== d) x.open = false; });
+        var gs = Array.prototype.slice.call(nav.querySelectorAll('.nav-group'));
+        if (gs.every(function(x){ return x.open; })) return; // bulk expand: keep all open
+        gs.forEach(function(x){ if (x !== d) x.open = false; });
       } else if (d.classList.contains('nav-collection')) {
         var par = d.parentElement;
-        if (par) par.querySelectorAll('.nav-collection').forEach(function(x){ if (x !== d) x.open = false; });
+        var cs = par ? Array.prototype.slice.call(par.querySelectorAll('.nav-collection')) : [];
+        if (cs.every(function(x){ return x.open; })) return; // bulk expand
+        cs.forEach(function(x){ if (x !== d) x.open = false; });
       }
-    }, true);
+    }
+    nav.querySelectorAll('details').forEach(function(d){ d.addEventListener('toggle', onNavToggle); });
   }
   var page = document.getElementById('page');
   if (!page) return;
