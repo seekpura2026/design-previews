@@ -1,0 +1,96 @@
+/* ITPURA Commerce · 长明 Always-On — design tokens v3.0.0 (mirror of tokens.json; authoritative source: design-system/tokens.json) */
+:root {
+  /* color — cool aluminum paper + single green signal ladder + deep green-black chamber + error-only red */
+  --it-canvas: #F2F3F4;
+  --it-surface: #FFFFFF;
+  --it-sunk: #E8EAEC;
+  --it-ink: #121416;
+  --it-ink-2: #4A4F55;
+  --it-ink-3: #666C72;
+  --it-line: #D8DBDE;
+  --it-line-strong: #7C8288;
+  --it-focus: #0E6B4E;
+  --it-focus-dark: #ECEDEE;
+
+  --it-accent: #0E6B4E;
+  --it-accent-hover: #0A563E;
+  --it-accent-wash: #E4F0EA;
+  --it-accent-bright: #63D6A5;
+  --it-on-accent: #FFFFFF;
+
+  --it-chamber: #0C1412;
+  --it-chamber-2: #15201D;
+  --it-chamber-chip: #123024;
+  --it-chamber-line: #24302B;
+  --it-on-dark: #ECEDEE;
+  --it-on-dark-2: #9CA1A6;
+  --it-on-dark-muted: #C9CDD1;
+
+  --it-error: #A63B2B;
+  --it-error-wash: #FBEDEA;
+
+  /* hardware aluminum (SVG illustration only) */
+  --it-hw-top-1: #FDFEFE;
+  --it-hw-top-2: #E9ECEF;
+  --it-hw-top-3: #CDD2D8;
+  --it-hw-top-4: #B3BAC1;
+  --it-hw-side-1: #E3E6E9;
+  --it-hw-side-2: #BEC4CA;
+  --it-hw-side-3: #7B828A;
+  --it-hw-port: #1A1E22;
+  --it-hw-etch: #6B7278;
+
+  /* type — strictly 3 voices: serif (home H1 only) / sans / mono */
+  --it-font-serif: "Noto Serif SC", "Noto Serif CJK SC", "Noto Serif HK", "Songti SC", "STSong", serif;
+  --it-font-sans: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  --it-font-mono: "Noto Sans Mono", "Noto Sans Mono CJK SC", "DejaVu Sans Mono", "SF Mono", ui-monospace, monospace;
+
+  --it-text-xs: 12px;   /* micro / labels 12/16 */
+  --it-text-sm: 13px;   /* small 13/20 */
+  --it-text-base: 15px; /* body 15/26 */
+  --it-text-md: 16px;
+  --it-text-lg: 17px;   /* lead 17/30 */
+  --it-text-xl: 22px;   /* card title 22/28 */
+  --it-text-2xl: 30px;  /* section title 30/36 */
+  --it-text-3xl: 36px;
+  --it-text-4xl: 44px;  /* product / page title 44/50 */
+  --it-display: 64px;   /* homepage H1 64/76, letter-spacing -0.6px */
+  --it-display-m: 32px; /* mobile H1 32/42, letter-spacing -0.3px */
+
+  /* layout */
+  --it-max: 1280px;
+  --it-gutter: 36px;
+  --it-gutter-m: 20px;
+  --it-header-h: 72px;
+  --it-header-m: 56px;
+  --it-rail-w: 240px;
+  --it-touch: 44px;
+  --it-s1: 4px;
+  --it-s2: 8px;
+  --it-s3: 12px;
+  --it-s4: 16px;
+  --it-s5: 20px;
+  --it-s6: 24px;
+  --it-s8: 32px;
+  --it-s10: 40px;
+  --it-s12: 48px;
+  --it-s16: 64px;
+  --it-s20: 80px;
+  --it-s24: 96px;
+  --it-s32: 128px;
+
+  /* shape */
+  --it-r-chip: 4px;
+  --it-r-control: 8px;
+  --it-r-card: 12px;
+  --it-r-stage: 20px;
+  --it-r-pill: 999px;
+  --it-shadow-card: 0 10px 24px rgba(12, 20, 18, .08);
+  --it-shadow-sheet: 0 24px 64px rgba(12, 20, 18, .24);
+
+  /* motion */
+  --it-t-fast: 140ms;
+  --it-t-base: 240ms;
+  --it-t-slow: 600ms;
+  --it-ease: cubic-bezier(.2, .6, .2, 1);
+}
