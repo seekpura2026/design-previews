@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulseboard — Watch every request. Answer only the signal.</title>
+<meta name="description" content="Requests, traces and logs fold into one stream; only a real signal pages a person.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='1' width='26' height='26' rx='5' fill='%23F2F0E8' stroke='%23101418' stroke-width='1.5'/%3E%3Cpath d='M5 17h4l2-6 3 11 3-15 2 10h4' fill='none' stroke='%23101418' stroke-width='1.75'/%3E%3Ccircle cx='22.5' cy='7' r='2.25' fill='%23C93A16'/%3E%3C/svg%3E">
+<style>
+  /* Pulseboard · Signal Paper — brand tokens (values from tokens.json) */
+  :root {
+    --paper: #F2F0E8;
+    --surface: #FBFAF6;
+    --raised: #FFFFFF;
+    --ink: #101418;
+    --muted: #56606A;
+    --faint: #8B949B;
+    --line: #D3D2C6;
+    --accent: #C93A16;
+    --accentInk: #9E2A0E;
+    --onAccent: #FFF9F2;
+    --positive: #0F7A62;
+    --warning: #8F5200;
+    --attention: #C93A16;
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    font-kerning: normal;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  p { margin: 0; }
+  h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -0.015em; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: 32px;
+  }
+
+  /* ── Top bar ─────────────────────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 68px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+  .brand-mark { display: block; width: 28px; height: 28px; flex: none; color: var(--ink); }
+  .brand-name { font-size: 19px; font-weight: 680; letter-spacing: -0.01em; line-height: 1; }
+  .topbar-fact {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* ── Hero copy ───────────────────────────────────────────── */
+  .hero { padding-top: 30px; padding-bottom: 8px; }
+  .hero-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(348px, 1fr);
+    gap: 28px 40px;
+    align-items: start;
+    padding-bottom: 22px;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .eyebrow::before {
+    content: "";
+    flex: none;
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+  h1 {
+    margin-top: 12px;
+    font-size: clamp(34px, 4vw, 54px);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  .hero-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    /* aligns the lede top with the H1 top: eyebrow line (12px x 1.4 = 16.8) + H1 margin-top 12 */
+    padding-top: 28.8px;
+  }
+  .lede {
+    max-width: 40ch;
+    font-size: 16.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  .nowrap { white-space: nowrap; }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 20px;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--onAccent);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 640;
+    line-height: 1;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .btn-primary:hover { background: var(--accentInk); border-color: var(--accentInk); }
+  .btn-glyph { font-family: var(--font-mono); font-size: 14px; line-height: 1; transform: translateY(-0.5px); }
+
+  .btn-link {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 4px;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--faint);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
+    transition: color 140ms ease, text-decoration-color 140ms ease;
+  }
+  .btn-link:hover { color: var(--accentInk); text-decoration-color: var(--accent); }
+
+  /* ── Live scene ──────────────────────────────────────────── */
+  .scene-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.4;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .scene-kicker { display: inline-flex; align-items: center; gap: 8px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--positive); flex: none; }
+  .scene-frame {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    scroll-margin-top: 24px;
+  }
+  .scene-frame iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--paper);
+    overflow: hidden;
+  }
+
+  /* ── How it works ────────────────────────────────────────── */
+  .how { padding-top: 64px; padding-bottom: 56px; scroll-margin-top: 24px; }
+  .how-head { margin-bottom: 28px; }
+  h2 {
+    margin-top: 12px;
+    font-size: clamp(24px, 2.6vw, 32px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    font-weight: 680;
+    text-wrap: balance;
+  }
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 36px;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    color: var(--accentInk);
+  }
+  .step h3 { margin-top: 2px; font-size: 16.5px; line-height: 1.3; font-weight: 660; letter-spacing: -0.005em; }
+  .step p { max-width: 32ch; font-size: 14px; line-height: 1.5; color: var(--muted); }
+
+  /* ── Footer ──────────────────────────────────────────────── */
+  .site-footer { border-top: 1px solid var(--line); }
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    padding-top: 20px;
+    padding-bottom: 34px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .footer-meta { letter-spacing: 0.09em; text-transform: uppercase; white-space: nowrap; }
+
+  /* ── Responsive ──────────────────────────────────────────── */
+  @media (max-width: 1023px) {
+    .wrap { padding-inline: 24px; }
+    .hero { padding-top: 26px; }
+    .hero-copy {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+      padding-bottom: 22px;
+    }
+    h1 { margin-top: 12px; font-size: clamp(34px, 10vw, 46px); }
+    .wide-br { display: none; }
+    .hero-side { gap: 18px; padding-top: 0; }
+    .lede { max-width: 44ch; font-size: 16px; }
+    .how { padding-top: 44px; padding-bottom: 40px; }
+    .how-head { margin-bottom: 20px; }
+    .steps { grid-template-columns: 1fr; gap: 0; }
+    .step { padding: 16px 0 18px; }
+    .step p { max-width: 46ch; }
+    .footer-row { padding-bottom: 28px; }
+  }
+  /* ≤721px: compact graphic mode. The scene slot is below the 640px display floor here (and on
+     phones), so the page carries the readable copy; the scene reads as an animated instrument graphic.
+     Both meta rows may wrap onto a second line instead of overflowing (fixes ≤359px). */
+  @media (max-width: 721px) {
+    .wrap { padding-inline: 20px; }
+    .topbar {
+      flex-wrap: wrap;
+      min-height: 60px;
+      gap: 2px 10px;
+      padding-block: 10px;
+    }
+    .brand { gap: 8px; }
+    .brand-mark { width: 26px; height: 26px; }
+    .brand-name { font-size: 17.5px; }
+    .topbar-fact { font-size: 11px; letter-spacing: 0.025em; }
+    .scene-intro {
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      white-space: normal;
+    }
+    .scene-frame { padding: 10px; }
+    .scene-frame iframe { border-radius: 6px; }
+  }
+  /* ≤359px: keep the two meta rows comfortable when they wrap (320px small phones). */
+  @media (max-width: 359px) {
+    .topbar-fact { font-size: 10.5px; letter-spacing: 0.02em; }
+    .scene-intro { font-size: 10.5px; letter-spacing: 0.03em; }
+    .actions { gap: 8px 14px; }
+  }
+
+  /* ── Reduced motion: landing transitions off; the scene shows its own still frame ── */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body id="top">
+
+<header class="site-header">
+  <div class="wrap topbar">
+    <a class="brand" href="#top" aria-label="Pulseboard — back to top">
+      <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="26" height="26" rx="5" stroke="currentColor" stroke-width="1.5"></rect>
+        <path d="M5 17h4l2-6 3 11 3-15 2 10h4" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"></path>
+        <circle cx="22.5" cy="7" r="2.25" fill="var(--accent)"></circle>
+      </svg>
+      <span class="brand-name">Pulseboard</span>
+    </a>
+    <p class="topbar-fact">API OBSERVABILITY · ALERTING</p>
+  </div>
+</header>
+
+<main>
+
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <div class="hero-lead">
+        <p class="eyebrow">PULSEBOARD / SIGNAL PAPER</p>
+        <h1 id="hero-title">Watch every request.<br class="wide-br"> Answer only the signal.</h1>
+      </div>
+      <div class="hero-side">
+        <p class="lede">Requests, traces and logs in one stream. Only a real signal pages a person.</p>
+        <div class="actions">
+          <a class="btn-primary" href="#scene">See the signal <span class="btn-glyph" aria-hidden="true">↓</span></a>
+          <a class="btn-link" href="#how">How it works</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scene-intro">
+      <p class="scene-kicker"><span class="live-dot" aria-hidden="true"></span>Live scene · signal-field</p>
+      <p class="scene-reads">Reads from 1000 px wide</p>
+    </div>
+    <div id="scene" class="scene-frame">
+      <iframe src="motion/signal-field.html"
+              title="Signal from noise — animated API observability scene"
+              width="1600" height="900"
+              loading="eager"></iframe>
+    </div>
+  </section>
+
+  <section id="how" class="wrap how" aria-labelledby="how-title">
+    <div class="how-head">
+      <p class="eyebrow">HOW IT WORKS</p>
+      <h2 id="how-title">From raw traffic to one page.</h2>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-num">01</span>
+        <h3>Ingest</h3>
+        <p>Requests, traces and logs land in one ordered stream.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">02</span>
+        <h3>Reduce</h3>
+        <p>A single gate normalises every event and drops the noise.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">03</span>
+        <h3>Alert</h3>
+        <p>Only a formed signal is routed to the <span class="nowrap">on-call</span> engineer.</p>
+      </li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p>Pulseboard is a fictional product · Scene: signal-field from site-motion (MIT)</p>
+    <p class="footer-meta">Static page · no external requests</p>
+  </div>
+</footer>
+
+</body>
+</html>

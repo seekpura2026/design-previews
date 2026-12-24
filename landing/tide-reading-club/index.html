@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汐读书会 · 会员招募（VOL. 01 · 2026）</title>
+<meta name="description" content="潮汐读书会：面向城市年轻人的付费读书社群，杭州线下与线上同步，每月两次共读。本页为交互原型，数据均为虚构示例。">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<style>
+/* ============ 01 令牌与基础 ============ */
+:root{
+  --paper:#F4EFE2; --surface:#FBF8EF; --ink:#132724; --ink-2:#3D4B44; --ink-3:#5A665F;
+  --line:#CEC5AE; --line-strong:#8E9A90; --accent:#C9411C; --accent-ink:#A6320F;
+  --accent-wash:#F7DED2; --sea:#2F6B5E; --sea-wash:#DDE8DF; --sun:#E9B949;
+  --paper-ref:#FFFDF7;
+  --serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,"PingFang SC","HarmonyOS Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;
+  --pad:20px; --maxw:1240px; --header-h:56px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 16px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,svg{display:block;max-width:100%}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent-ink)}
+p,h1,h2,h3,h4,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+h1,h2,h3,.serif{font-family:var(--serif)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+.btn-primary:focus-visible,.seg-input:focus-visible + .seg-label{outline:3px solid var(--accent);outline-offset:3px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip-link{position:fixed;left:12px;top:-120px;z-index:200;background:var(--ink);color:var(--paper-ref);padding:12px 18px;font-size:15px;text-decoration:none;border-radius:2px;min-height:44px}
+.skip-link:focus{top:10px;color:var(--paper-ref)}
+.shell{width:100%;max-width:calc(var(--maxw) + 2*var(--pad));margin:0 auto;padding-inline:var(--pad)}
+
+/* ============ 02 刊头 ============ */
+.masthead{position:sticky;top:0;z-index:60;background:var(--paper);border-bottom:1px solid var(--line)}
+.masthead-in{min-height:var(--header-h);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;min-height:44px;align-content:center;flex-wrap:wrap}
+.brand-name{font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:.02em;line-height:44px;white-space:nowrap}
+.brand-vol{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);white-space:nowrap}
+.top-nav{display:flex;align-items:center;gap:4px}
+.top-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;text-decoration:none;color:var(--ink-2)}
+.top-nav a:hover{color:var(--accent-ink);text-decoration:underline}
+.top-nav .nav-faq{display:none}
+.top-nav .nav-join{border:1px solid var(--ink);border-radius:2px;color:var(--ink);margin-left:4px;padding:0 14px}
+@media (min-width:720px){
+  .top-nav .nav-faq{display:inline-flex}
+  .top-nav a{padding:0 14px}
+}
+
+/* ============ 03 桌面期号轨 ============ */
+.layout{display:block;width:100%;max-width:calc(var(--maxw) + 2*var(--pad));margin:0 auto;padding-inline:var(--pad)}
+.rail{display:none}
+@media (min-width:1000px){
+  :root{--pad:56px;--header-h:64px}
+  body{font-size:16px}
+  .brand-name{font-size:22px;line-height:64px}
+  .brand{min-height:64px}
+  .layout{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:28px;align-items:start}
+  .rail{display:flex;flex-direction:column;gap:18px;align-self:start;position:sticky;top:calc(var(--header-h) + 28px);padding-top:36px}
+  .rail-vol{font-family:var(--mono);font-size:11px;letter-spacing:.12em;line-height:1.7;color:var(--ink-3);border-bottom:2px solid var(--ink);padding-bottom:8px}
+  .rail-list{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line)}
+  .rail-list a{display:flex;align-items:baseline;gap:8px;min-height:36px;padding:6px 0 6px 12px;font-size:12.5px;color:var(--ink-2);text-decoration:none;position:relative;white-space:nowrap}
+  .rail-list a .rnum{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3);flex:none}
+  .rail-list a:hover{color:var(--accent-ink)}
+  .rail-list a:hover .rnum{color:var(--accent-ink)}
+  .rail-list a.is-current{color:var(--ink);font-weight:600}
+  .rail-list a.is-current .rnum{color:var(--accent-ink)}
+  .rail-list a.is-current::before{content:"";position:absolute;left:-2px;top:8px;bottom:8px;width:3px;background:var(--accent)}
+  .rail-foot{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3);line-height:1.8}
+}
+/* ============ 04 章节通用 ============ */
+main{display:block;min-width:0}
+.sec{padding-block:56px 8px;scroll-margin-top:calc(var(--header-h) + 12px)}
+.sec:last-of-type{padding-bottom:64px}
+@media (min-width:1000px){.sec{padding-block:96px 8px}}
+.sec-head{margin-bottom:28px;max-width:62ch}
+.eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);line-height:1.6;margin-bottom:12px}
+.eyebrow .dash{display:inline-block;width:22px;height:1px;background:var(--ink-3);flex:none}
+.eyebrow .no{color:var(--accent-ink);font-weight:600}
+.sec-title{font-size:28px;font-weight:700;line-height:1.25;letter-spacing:0;margin-bottom:12px}
+@media (min-width:1000px){.sec-title{font-size:40px;line-height:1.2}}
+.sec-rule{border:0;border-top:2px solid var(--ink);margin:0 0 28px}
+.sec-intro{color:var(--ink-2);max-width:34em}
+.lead{font-size:16px;color:var(--ink-2);line-height:1.8}
+@media (min-width:1000px){.lead{font-size:17px}}
+
+/* ============ 05 01 封面 Hero ============ */
+.hero{padding-top:32px}
+@media (min-width:1000px){.hero{padding-top:64px}}
+.hero-grid{display:grid;gap:36px;align-items:start}
+@media (min-width:900px){.hero-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:48px}}
+.hero-kicker{margin-bottom:18px}
+.hero h1{font-size:clamp(2.75rem,11.6vw,3.25rem);font-weight:700;line-height:1.12;letter-spacing:0;margin-bottom:20px;overflow-wrap:anywhere}
+@media (min-width:900px){.hero h1{font-size:clamp(4rem,7.1vw,6rem);line-height:1.06;margin-bottom:26px}}
+.hero-sub{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.5;color:var(--ink);margin-bottom:14px}
+.hero-lead{max-width:30em;margin-bottom:28px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:30px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 0;border-top:1px solid var(--line);padding-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3);line-height:1.7}
+.hero-meta li{display:flex;align-items:center;gap:0}
+.hero-meta li + li::before{content:"";display:inline-block;width:1px;height:12px;background:var(--line);margin:0 12px;flex:none}
+
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:2px;font-size:15px;font-weight:600;line-height:1.4;text-decoration:none;text-align:center;border:1px solid transparent;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .1s var(--ease)}
+.btn-primary{background:var(--ink);color:var(--paper-ref);border-color:var(--ink)}
+.btn-primary:hover{background:#0B1B19;color:var(--paper-ref);border-color:#0B1B19}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary[disabled],.btn-primary[aria-disabled="true"]{background:var(--ink-3);border-color:var(--ink-3);color:var(--paper-ref);cursor:not-allowed;opacity:1;transform:none}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--ink);min-height:48px}
+.btn-ghost:hover{background:var(--surface);color:var(--ink);border-color:var(--ink)}
+.btn-ghost:active{transform:translateY(1px)}
+.link-quiet{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:14.5px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:4px}
+.link-quiet:hover{color:var(--accent-ink);text-decoration-color:var(--accent-ink)}
+.btn-arrow{font-family:var(--mono);font-weight:400;font-size:13px;letter-spacing:.02em}
+
+/* 下期潮汐表 */
+.tide-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:18px 16px 16px}
+@media (min-width:1000px){.tide-card{padding:24px 24px 20px}}
+.tide-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.tide-title{font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.4}
+.tide-vol{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);white-space:nowrap}
+.tide-fig{margin:0}
+.tide-fig svg{width:100%;height:auto;overflow:visible}
+.tide-fig figcaption{font-size:13px;color:var(--ink-2);line-height:1.7;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.tide-list{margin-top:10px;border-top:1px solid var(--line)}
+.tide-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.tide-row .moon{flex:none;width:22px;height:22px}
+.tide-row .tide-date{font-family:var(--serif);font-weight:700;font-size:15px;white-space:nowrap}
+.tide-row .tide-when{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tide-row .tide-where{margin-left:auto;text-align:right;color:var(--ink-2);font-size:12.5px}
+.tide-row.is-next{background:var(--accent-wash);margin-inline:-8px;padding-inline:8px;border-bottom-color:transparent;border-radius:2px}
+.tide-tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;background:var(--accent);color:var(--paper-ref);padding:2px 6px;border-radius:2px;white-space:nowrap;margin-left:4px;vertical-align:2px}
+/* ============ 06 02 潮汐是什么 ============ */
+.about-grid{display:grid;gap:28px}
+@media (min-width:900px){.about-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:start}}
+.pullquote{border-left:2px solid var(--accent);padding:2px 0 2px 18px;margin:0}
+.pullquote p{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.55;color:var(--ink)}
+@media (min-width:1000px){.pullquote p{font-size:24px}}
+.pullquote cite{display:block;margin-top:10px;font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3)}
+.about-body p + p{margin-top:14px}
+.about-body p{color:var(--ink-2);max-width:34em}
+.booklist{margin-top:22px;border-top:2px solid var(--ink)}
+.booklist-title{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-3);padding:8px 0 6px}
+.book-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.book-row .bno{font-family:var(--mono);font-size:11px;color:var(--accent-ink)}
+.book-row .bname{font-family:var(--serif);font-weight:700;font-size:16px;line-height:1.45}
+.book-row .bmeta{font-family:var(--mono);font-size:11px;color:var(--ink-3);white-space:nowrap;letter-spacing:.04em}
+
+/* ============ 07 03 会员权益 ============ */
+.benefit-list{border-top:2px solid var(--ink)}
+.benefit{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.benefit .bnum{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--accent-ink);padding-top:4px;font-variant-numeric:tabular-nums}
+.benefit h3{font-family:var(--sans);font-size:18px;font-weight:600;line-height:1.45;margin-bottom:2px}
+.benefit p{grid-column:2 / -1;color:var(--ink-2);font-size:14.5px;line-height:1.75}
+.benefit .btag{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--sea);border:1px solid var(--sea);border-radius:2px;padding:0 5px;margin-left:6px;vertical-align:2px;font-weight:400;white-space:nowrap}
+@media (min-width:900px){
+  .benefit{grid-template-columns:64px minmax(0,.9fr) minmax(0,1.1fr);gap:8px 24px;padding:22px 0;align-items:baseline}
+  .benefit .bnum{padding-top:0}
+  .benefit h3{font-size:20px;margin-bottom:0}
+  .benefit p{grid-column:auto;font-size:15.5px}
+}
+
+/* ============ 08 04 订阅方式 ============ */
+.plan-grid{display:grid;gap:28px}
+@media (min-width:960px){.plan-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:start}}
+.plan-main{min-width:0}
+.seg-fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
+.seg-legend{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink-3);padding:0;margin-bottom:8px}
+.seg-group{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg-item{position:relative;display:flex;min-width:0}
+.seg-input{position:absolute;left:10px;top:10px;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}
+.seg-label{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:60px;padding:8px 12px;background:var(--surface);border:1px solid var(--ink-3);border-radius:3px;cursor:pointer;line-height:1.35;transition:background-color .16s var(--ease),border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.seg-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--serif);font-weight:700;font-size:17px;color:var(--ink)}
+.seg-sub{font-size:12.5px;color:var(--ink-2)}
+.seg-input:checked + .seg-label{background:var(--accent-wash);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg-input:checked + .seg-label .seg-name{color:var(--accent-ink)}
+.seg-input:checked + .seg-label .seg-sub{color:var(--ink-2)}
+.seg-item:hover .seg-label{border-color:var(--ink)}
+.badge{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:600;line-height:1.5;letter-spacing:.02em;background:var(--sun);color:var(--ink);padding:1px 6px;border-radius:2px;white-space:nowrap}
+.badge-soft{background:var(--accent);color:var(--paper-ref);font-family:var(--mono);font-weight:400;letter-spacing:.04em;font-size:10.5px}
+.price-block{position:relative;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 0 14px;margin-bottom:14px;min-height:150px}
+@media (min-width:1000px){.price-block{padding:20px 0 18px;min-height:170px}}
+.price-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1}
+.price-amount{font-family:var(--serif);font-weight:700;font-size:48px;line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums;display:inline-block;min-width:4.2ch}
+@media (min-width:1000px){.price-amount{font-size:62px}}
+.price-per{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.price-note{margin-top:10px;font-size:14px;color:var(--ink-2);min-height:1.75em;line-height:1.75}
+.price-note strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.price-save{margin-top:4px;font-size:14px;line-height:1.7;min-height:1.7em;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.price-save .save-mark{display:inline-block;background:var(--accent-wash);color:var(--accent-ink);font-weight:600;padding:1px 6px;border-radius:2px;margin-right:4px}
+.price-saving{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--sea);font-weight:600}
+.plan-summary{margin:0 0 18px;padding:0;font-size:14px;color:var(--ink-2)}
+.plan-summary li{display:flex;gap:8px;padding:4px 0;line-height:1.65}
+.plan-summary .tick{flex:none;color:var(--sea);font-family:var(--mono);font-size:12px;padding-top:2px}
+.plan-cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.plan-cta-row .btn{flex:1 1 260px}
+.plan-cta-note{font-size:12.5px;color:var(--ink-3);flex:1 1 100%}
+.plan-side{border-top:1px solid var(--line);padding-top:16px}
+@media (min-width:960px){.plan-side{border-top:2px solid var(--ink);padding-top:16px}}
+.side-title{font-family:var(--sans);font-size:16px;font-weight:600;margin-bottom:10px;line-height:1.5}
+.side-list li{position:relative;padding:8px 0 8px 16px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.7;color:var(--ink-2)}
+.side-list li::before{content:"";position:absolute;left:0;top:17px;width:6px;height:1px;background:var(--ink-3)}
+.side-list li strong{color:var(--ink);font-weight:600}
+.side-foot{margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink-3);line-height:1.8}
+/* ============ 09 05 常见问题 FAQ ============ */
+.faq-cols{display:grid;gap:24px}
+@media (min-width:900px){.faq-cols{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:56px;align-items:start}.faq-cols .sec-head{position:sticky;top:calc(var(--header-h) + 28px);margin-bottom:0}}
+.faq-list{border-top:2px solid var(--ink);min-width:0}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{margin:0;font-family:var(--sans);font-weight:600}
+.faq-toggle{width:100%;min-height:58px;display:grid;grid-template-columns:42px minmax(0,1fr) 28px;align-items:center;gap:8px;padding:10px 0;background:transparent;border:0;text-align:left;color:var(--ink);font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.4}
+@media (min-width:1000px){.faq-toggle{font-size:19px;padding:14px 0}}
+.faq-toggle:hover{color:var(--accent-ink)}
+.faq-num{font-family:var(--mono);font-size:11.5px;font-weight:400;letter-spacing:.05em;color:var(--accent-ink);align-self:start;padding-top:5px}
+.faq-toggle[aria-expanded="true"] .faq-num{color:var(--accent-ink)}
+.faq-icon{position:relative;width:18px;height:18px;justify-self:end;align-self:start;margin-top:4px;color:var(--ink)}
+.faq-icon::before,.faq-icon::after{content:"";position:absolute;left:0;top:8px;width:18px;height:2px;background:currentColor;transition:transform .18s var(--ease)}
+.faq-icon::after{transform:rotate(90deg)}
+.faq-toggle[aria-expanded="true"] .faq-icon::after{transform:rotate(0deg)}
+.faq-toggle[aria-expanded="true"]{color:var(--ink)}
+.faq-panel{padding:0 30px 20px 50px}
+@media (max-width:519px){.faq-panel{padding:0 8px 18px 50px}}
+.faq-panel p{font-size:14.5px;line-height:1.8;color:var(--ink-2);max-width:38em}
+.faq-panel p + p{margin-top:8px}
+.faq-panel a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.faq-panel strong{color:var(--ink);font-weight:600}
+[hidden]{display:none!important}
+
+/* ============ 10 06 入会回执表单 ============ */
+.join-grid{display:grid;gap:28px}
+@media (min-width:960px){.join-grid{grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:56px;align-items:start}}
+.form-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px 18px 22px;min-width:0}
+@media (min-width:1000px){.form-card{padding:30px 32px 32px}}
+.form-plan{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-height:90px;background:var(--accent-wash);border-left:3px solid var(--accent);padding:10px 12px;border-radius:0 2px 2px 0;margin-bottom:20px;line-height:1.6}
+.form-plan .fp-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-2)}
+.form-plan .fp-val{font-family:var(--serif);font-weight:700;font-size:16px;color:var(--ink)}
+.form-plan .fp-note{flex:1 1 100%;font-size:12.5px;color:var(--ink-2)}
+.form-plan .fp-val, .form-plan .fp-note{font-variant-numeric:tabular-nums}
+.form-plan.is-monthly{background:var(--sea-wash);border-left-color:var(--sea)}
+.error-summary{border:1px solid var(--accent-ink);border-left-width:4px;background:var(--surface);padding:10px 14px 12px;margin-bottom:20px;border-radius:2px}
+.error-summary-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--accent-ink);line-height:1.5;margin-bottom:4px}
+.err-icon{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--accent-ink);color:var(--paper-ref);font-family:var(--mono);font-size:12px;font-weight:700;line-height:1}
+.error-summary ul{margin:0}
+.error-summary li{line-height:1.6}
+.error-summary a{display:inline-block;padding:6px 0;font-size:14px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.error-summary a:hover{color:var(--ink)}
+.field{margin-bottom:18px}
+.field-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.field-label{font-size:15px;font-weight:600;line-height:1.5;color:var(--ink)}
+.field-flag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-3);white-space:nowrap}
+.field-flag .req{color:var(--accent-ink)}
+.field-hint{font-size:12.5px;line-height:1.65;color:var(--ink-2);margin-bottom:6px}
+.field-input{display:block;width:100%;min-height:48px;padding:10px 12px;background:var(--paper-ref);border:1px solid var(--ink-3);border-radius:3px;font-size:16px;line-height:1.5;color:var(--ink);transition:border-color .14s var(--ease),box-shadow .14s var(--ease)}
+.field-input::placeholder{color:var(--ink-3);opacity:1}
+.field-input:hover{border-color:var(--ink)}
+.field-input:focus{outline:3px solid var(--ink);outline-offset:2px;border-color:var(--ink)}
+textarea.field-input{min-height:92px;resize:vertical;line-height:1.65}
+.field-input[aria-invalid="true"]{border-color:var(--accent-ink);box-shadow:inset 0 0 0 1px var(--accent-ink);background:#FFF9F4}
+.field-input[aria-invalid="true"]:focus{outline-color:var(--accent-ink)}
+.field-error{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:13.5px;line-height:1.55;font-weight:600;color:var(--accent-ink)}
+.field-error .err-icon{width:16px;height:16px;font-size:11px;margin-top:2px}
+.field-check{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 0 6px;cursor:pointer}
+.field-check input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.field-check .check-text{font-size:14.5px;line-height:1.65;color:var(--ink)}
+.field-check .check-sub{display:block;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.form-actions{margin-top:22px}
+.form-actions .btn{width:100%;min-height:50px}
+.form-foot{margin-top:10px;font-size:12.5px;line-height:1.65;color:var(--ink-3)}
+.form-aside .side-list li{padding-block:10px}
+.aside-note{margin-top:14px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:3px;font-size:13px;line-height:1.75;color:var(--ink-2)}
+.aside-note strong{color:var(--ink)}
+.aside-mail{display:inline-block;font-family:var(--mono);font-size:12.5px;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;padding:6px 0;min-height:32px}
+
+/* 成功回执 */
+.receipt{background:var(--sea-wash);border:1px solid var(--sea);border-radius:4px;padding:22px 18px 22px;min-width:0;position:relative}
+.receipt:empty{padding:0;border:0;border-radius:0;background:transparent;height:0;min-height:0;overflow:hidden}
+.receipt:empty::before{display:none}
+@media (min-width:1000px){.receipt{padding:30px 32px 30px}.form-plan{min-height:70px}}
+.receipt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sea);border-radius:4px 0 0 4px}
+.receipt-kicker{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--sea);margin-bottom:8px}
+.receipt-title{font-size:25px;font-weight:700;line-height:1.3;color:var(--ink);margin-bottom:6px;outline:none;overflow-wrap:anywhere}
+@media (min-width:1000px){.receipt-title{font-size:30px}}
+.receipt-title:focus{outline:3px solid var(--ink);outline-offset:4px;border-radius:2px}
+.receipt-intro{font-size:14.5px;line-height:1.75;color:var(--ink-2);margin-bottom:16px}
+.receipt-no{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border-top:1px dashed var(--sea);border-bottom:1px dashed var(--sea);padding:10px 0;margin-bottom:14px}
+.receipt-no .rn-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-2)}
+.receipt-no .rn-val{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:.05em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.receipt-dl{margin:0 0 14px}
+.receipt-dl > div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid rgba(47,107,94,.25);align-items:baseline}
+.receipt-dl dt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-2);white-space:nowrap}
+.receipt-dl dd{margin:0;font-size:15.5px;font-weight:600;line-height:1.55;color:var(--ink);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.receipt-next{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin-bottom:18px;font-size:14px;line-height:1.8;color:var(--ink-2);overflow-wrap:anywhere}
+.receipt-next strong{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink-3);font-weight:400;margin-bottom:2px}
+.receipt-next a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.receipt-actions{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.receipt-actions .btn{flex:0 1 auto}
+@media (max-width:519px){.receipt-actions .btn{width:100%}}
+.receipt-fine{font-size:12px;line-height:1.7;color:var(--ink-2);margin-top:12px}
+
+/* ============ 11 页脚 ============ */
+.site-foot{border-top:2px solid var(--ink);margin-top:56px;padding:28px 0 36px}
+.foot-grid{display:grid;gap:20px}
+@media (min-width:900px){.foot-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:40px;align-items:start}}
+.foot-brand{font-family:var(--serif);font-weight:700;font-size:20px;line-height:1.4;margin-bottom:6px}
+.foot-vol{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);line-height:1.8}
+.foot-note{font-size:13px;line-height:1.8;color:var(--ink-2)}
+.foot-note a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.foot-links{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.foot-links a{display:inline-flex;align-items:center;min-height:44px;font-size:13.5px;color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:4px}
+.foot-links a:hover{color:var(--accent-ink)}
+
+/* ============ 12 减少动态 ============ */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  .btn:active,.btn-ghost:active{transform:none}
+}
+/* ============ 13 补齐与微调 ============ */
+main:focus{outline:none}
+.price-amount{color:var(--accent)}
+.hero h1{font-size:clamp(2.875rem,12vw,3.25rem)}
+@media (min-width:900px){.hero h1{font-size:clamp(4rem,7.1vw,6rem)}}
+.brand{text-decoration:none}
+.tide-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:start;gap:10px;padding:10px 0}
+.tide-row.is-next{margin-inline:-8px;padding-inline:8px}
+.tide-info{min-width:0}
+.tide-line1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;line-height:1.5}
+.tide-row .tide-where{margin-left:0;text-align:left;margin-top:2px}
+.tide-row .tide-when{padding-top:2px;font-size:11.5px}
+.tide-tag-alt{background:var(--sea);color:var(--paper-ref)}
+.save-mark.is-alt{background:var(--sea-wash);color:var(--sea)}
+.field-check input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.brand:focus-visible,.top-nav a:focus-visible,.link-quiet:focus-visible,.rail-list a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (max-width:399px){
+  .brand-vol{display:none}
+  .top-nav a{padding:0 9px}
+  .faq-toggle{grid-template-columns:38px minmax(0,1fr) 24px;font-size:16.5px}
+  .faq-panel{padding-left:46px;padding-right:4px}
+  .tide-card{padding-inline:12px}
+  .form-card{padding-inline:14px}
+  .receipt{padding-inline:14px}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="masthead">
+  <div class="shell masthead-in">
+    <a class="brand" href="#cover" aria-label="潮汐读书会，回到封面">
+      <span class="brand-name">潮汐读书会</span>
+      <span class="brand-vol" aria-hidden="true">VOL. 01 · 2026</span>
+    </a>
+    <nav class="top-nav" aria-label="页面章节">
+      <a href="#plans">会员</a>
+      <a class="nav-faq" href="#faq">常见问题</a>
+      <a class="nav-join" href="#join">入会</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="rail" aria-label="章节索引">
+    <p class="rail-vol">VOL.01<br>2026</p>
+    <nav aria-label="章节目录">
+      <ol class="rail-list">
+        <li><a href="#cover" data-rail="cover"><span class="rnum">01</span><span class="rlabel">封面</span></a></li>
+        <li><a href="#about" data-rail="about"><span class="rnum">02</span><span class="rlabel">潮汐是什么</span></a></li>
+        <li><a href="#benefits" data-rail="benefits"><span class="rnum">03</span><span class="rlabel">会员权益</span></a></li>
+        <li><a href="#plans" data-rail="plans"><span class="rnum">04</span><span class="rlabel">订阅方式</span></a></li>
+        <li><a href="#faq" data-rail="faq"><span class="rnum">05</span><span class="rlabel">常见问题</span></a></li>
+        <li><a href="#join" data-rail="join"><span class="rnum">06</span><span class="rlabel">入会回执</span></a></li>
+      </ol>
+    </nav>
+    <p class="rail-foot" aria-hidden="true">TIDE<br>READERS</p>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <section id="cover" class="sec hero" aria-labelledby="cover-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow hero-kicker"><span class="no">VOL. 01</span><span class="dash" aria-hidden="true"></span><span>2026 · 会员招募</span></p>
+          <h1 id="cover-title">潮起而读，<br>汐落而思。</h1>
+          <p class="hero-sub">一份每月两次相聚的读书刊物，与一座城市的共读群。</p>
+          <p class="hero-lead lead">潮汐读书会面向想保持阅读习惯的城市年轻人：每月两次共读，在杭州湖滨书房线下相见，线上同步；每月一期《潮汐简报》与导读，把读到的、聊过的留在纸上。</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#join">加入潮汐读书会 <span class="btn-arrow" aria-hidden="true">↓</span></a>
+            <a class="link-quiet" href="#faq">先看常见问题 <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="hero-meta" aria-label="刊物基本信息">
+            <li>杭州 · 线上线下同步</li>
+            <li>每月 2 次共读</li>
+            <li>2026 年 1 月创刊</li>
+          </ul>
+        </div>
+
+        <aside class="tide-card" aria-labelledby="tide-title">
+          <div class="tide-head">
+            <h2 class="tide-title" id="tide-title">下期潮汐表</h2>
+            <span class="tide-vol" aria-hidden="true">2027.01 · 杭州</span>
+          </div>
+          <figure class="tide-fig">
+            <svg viewBox="0 0 420 190" role="img" aria-labelledby="tide-svg-title tide-svg-desc">
+              <title id="tide-svg-title">2027 年 1 月潮汐与共读日示意</title>
+              <desc id="tide-svg-desc">一条起伏的潮位曲线，两次高潮位分别对应 1 月 9 日与 1 月 23 日的共读；1 月 9 日是下一场。</desc>
+              <g stroke="#CEC5AE" stroke-width="1" stroke-dasharray="2 5">
+                <line x1="16" y1="56" x2="404" y2="56"/>
+                <line x1="16" y1="132" x2="404" y2="132"/>
+              </g>
+              <line x1="16" y1="166" x2="404" y2="166" stroke="#132724" stroke-width="1.5"/>
+              <path d="M 20 132 C 52 132, 78 62, 122 62 C 164 62, 190 150, 212 150 C 236 150, 252 60, 300 60 C 344 60, 368 138, 400 138" fill="none" stroke="#2F6B5E" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="122" y1="40" x2="122" y2="166" stroke="#C9411C" stroke-width="1.5" stroke-dasharray="3 4"/>
+              <line x1="300" y1="40" x2="300" y2="166" stroke="#2F6B5E" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.75"/>
+              <circle cx="122" cy="62" r="6" fill="#C9411C" stroke="#FFFDF7" stroke-width="2"/>
+              <circle cx="300" cy="60" r="5" fill="#2F6B5E" stroke="#FFFDF7" stroke-width="2"/>
+              <g transform="translate(122 30)">
+                <circle r="13" fill="#E9B949" stroke="#132724" stroke-width="1.5"/>
+              </g>
+              <g transform="translate(300 30)">
+                <circle r="13" fill="#132724" stroke="#132724" stroke-width="1.5"/>
+                <path d="M 0 -13 A 13 13 0 0 1 0 13 Z" fill="#E9B949"/>
+              </g>
+              <g font-family="ui-monospace, Menlo, Consolas, 'Noto Sans Mono CJK SC', monospace" font-size="11" fill="#5A665F" letter-spacing="0.06em">
+                <text x="122" y="184" text-anchor="middle">01.09</text>
+                <text x="300" y="184" text-anchor="middle">01.23</text>
+                <text x="16" y="184" text-anchor="start">潮位</text>
+                <text x="404" y="184" text-anchor="end">示意</text>
+              </g>
+            </svg>
+            <figcaption>曲线为示意潮位：每月两次共读落在潮起处——2027 年 1 月为 9 日与 23 日两个周六。</figcaption>
+          </figure>
+          <ul class="tide-list" aria-label="2027 年 1 月共读场次">
+            <li class="tide-row is-next">
+              <svg class="moon" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#E9B949" stroke="#132724" stroke-width="1.5"/></svg>
+              <div class="tide-info">
+                <p class="tide-line1"><span class="tide-date">1 月 9 日（周六）</span><span class="tide-tag">下一场</span></p>
+                <p class="tide-where">杭州 · 湖滨书房 / 线上同步</p>
+              </div>
+              <span class="tide-when">19:30–21:00</span>
+            </li>
+            <li class="tide-row">
+              <svg class="moon" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="#132724"/><path d="M 11 2 A 9 9 0 0 1 11 20 Z" fill="#E9B949"/></svg>
+              <div class="tide-info">
+                <p class="tide-line1"><span class="tide-date">1 月 23 日（周六）</span><span class="tide-tag tide-tag-alt">本月另一场</span></p>
+                <p class="tide-where">杭州 · 湖滨书房 / 线上同步</p>
+              </div>
+              <span class="tide-when">19:30–21:00</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+    <section id="about" class="sec" aria-labelledby="about-title">
+      <hr class="sec-rule" aria-hidden="true">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="no">02</span><span class="dash" aria-hidden="true"></span><span>潮汐是什么</span></p>
+        <h2 class="sec-title" id="about-title">读什么、怎么读、和谁读</h2>
+      </div>
+      <div class="about-grid">
+        <figure class="pullquote">
+          <p>「不必读完一本书才来。带着读到一半的疑问，在潮水涨到脚边时，和几十个人聊上九十分钟。」</p>
+          <cite>—— 编辑手记 · 第 01 期</cite>
+        </figure>
+        <div class="about-body">
+          <p>潮汐读书会是一份以「共读」为核心的会员刊物：我们每月挑两本书或一个主题，在第二、第四个周六晚上相聚。线下在杭州湖滨书房，线上同步开放；每场由一位领读人开场，留出大半时间给现场与线上的读友轮流发言。</p>
+          <p>不追求「一年读一百本」。两周一聚的节奏，刚好够读完一本不薄的书、写下一段笔记，再来听别人怎么读。会后我们把导读、讨论纪要整理成《潮汐简报》，连同往期回放一起留给会员。</p>
+          <div class="booklist" aria-labelledby="booklist-title">
+            <p class="booklist-title" id="booklist-title">近期书单与主题 · 示例</p>
+            <ul>
+              <li class="book-row"><span class="bno">B01</span><span class="bname">《潮间带笔记》<span class="bmeta"> · 自然与城市</span></span><span class="bmeta">2027.01</span></li>
+              <li class="book-row"><span class="bno">B02</span><span class="bname">《把一天读慢》<span class="bmeta"> · 日常与节奏</span></span><span class="bmeta">2026.12</span></li>
+              <li class="book-row"><span class="bno">B03</span><span class="bname">《灯下与远方》<span class="bmeta"> · 旅行与记忆</span></span><span class="bmeta">2027.02</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits" class="sec" aria-labelledby="benefits-title">
+      <hr class="sec-rule" aria-hidden="true">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="no">03</span><span class="dash" aria-hidden="true"></span><span>会员权益</span></p>
+        <h2 class="sec-title" id="benefits-title">成为会员，每月得到什么</h2>
+        <p class="sec-intro">四条权益，月度与年度会员都包含；年度会员另有两件纸上的东西。以下为示例权益，正式条款以上线版本为准。</p>
+      </div>
+      <ol class="benefit-list">
+        <li class="benefit">
+          <span class="bnum" aria-hidden="true">01</span>
+          <h3>每月两次共读<span class="btag">线下 + 线上</span></h3>
+          <p>第二、第四个周六 19:30–21:00，杭州湖滨书房线下进行，线上同步直播；每场约 90 分钟，含 20 分钟领读与 70 分钟轮流发言。</p>
+        </li>
+        <li class="benefit">
+          <span class="bnum" aria-hidden="true">02</span>
+          <h3>每月一期《潮汐简报》与导读</h3>
+          <p>共读前一周发送至邮箱：本期主题说明、领读人的导读笔记，以及三个可以带进现场讨论的问题。</p>
+        </li>
+        <li class="benefit">
+          <span class="bnum" aria-hidden="true">03</span>
+          <h3>会员共读群与往期回放、存档</h3>
+          <p>平日可在群里交换读书碎片；错过的场次有回放与文字纪要，往期书单和导读讲义长期存档，随时可以补读。</p>
+        </li>
+        <li class="benefit">
+          <span class="bnum" aria-hidden="true">04</span>
+          <h3>年度会员额外：纸质年刊与入会书签<span class="btag">年度限定</span></h3>
+          <p>每年 12 月寄出一册当年共读精选与读友短评合集（纸质年刊）；入会时随首期简报附赠一枚藏书票书签。</p>
+        </li>
+      </ol>
+    </section>
+    <section id="plans" class="sec" aria-labelledby="plans-title">
+      <hr class="sec-rule" aria-hidden="true">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="no">04</span><span class="dash" aria-hidden="true"></span><span>订阅方式</span></p>
+        <h2 class="sec-title" id="plans-title">选一种节奏，按月或按年</h2>
+        <p class="sec-intro">两种方案都能参加每月两次共读；区别在计费周期、月均花费与年度纸刊。切换方案后，价格与 06 入会回执会同步更新。</p>
+      </div>
+      <div class="plan-grid">
+        <div class="plan-main">
+          <fieldset class="seg-fieldset" aria-describedby="plan-hint">
+            <legend class="seg-legend">会员类型（可用左右方向键切换）</legend>
+            <div class="seg-group">
+              <div class="seg-item">
+                <input class="seg-input" type="radio" name="plan" id="plan-monthly" value="monthly" aria-describedby="plan-hint">
+                <label class="seg-label" for="plan-monthly">
+                  <span class="seg-name">月度会员</span>
+                  <span class="seg-sub">¥39 / 月 · 按月续</span>
+                </label>
+              </div>
+              <div class="seg-item">
+                <input class="seg-input" type="radio" name="plan" id="plan-yearly" value="yearly" checked aria-describedby="plan-hint">
+                <label class="seg-label" for="plan-yearly">
+                  <span class="seg-name">年度会员 <span class="badge">推荐 · 省 ¥140</span></span>
+                  <span class="seg-sub">¥328 / 年 · 约 ¥27.3 / 月</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+          <p class="sr-only" id="plan-hint">切换方案后，价格、月均、节省金额与下方入会回执摘要会同步更新。</p>
+          <div class="price-block">
+            <p class="price-line">
+              <span class="price-amount num" id="price-amount">¥328</span>
+              <span class="price-per" id="price-per">/ 年</span>
+            </p>
+            <p class="price-note" id="price-note">约 <strong>¥27.3 / 月</strong>，一次付清 12 个月。</p>
+            <p class="price-save" id="price-save"><span class="save-mark">省 ¥140</span>比按月付 12 个月（¥468）少付。</p>
+          </div>
+          <p class="sr-only" id="plan-live" role="status" aria-live="polite" aria-atomic="true"></p>
+          <ul class="plan-summary" aria-label="当前方案包含">
+            <li><span class="tick" aria-hidden="true">✓</span><span id="plan-summary-text">年度会员：每月两次共读 + 《潮汐简报》 + 共读群与往期存档；另含纸质年刊与入会书签。</span></li>
+          </ul>
+          <div class="plan-cta-row">
+            <a class="btn btn-primary" id="plan-cta" href="#join">以年度会员加入 · ¥328 / 年 <span class="btn-arrow" aria-hidden="true">↓</span></a>
+            <p class="plan-cta-note">点击后跳到 06 入会回执，方案会随当前选择带入表单。</p>
+          </div>
+        </div>
+        <aside class="plan-side" aria-labelledby="side-title">
+          <h3 class="side-title" id="side-title">订阅说明</h3>
+          <ul class="side-list">
+            <li><strong>按月或按年，随时可改。</strong>从下一计费周期起可调整为当时方案；切换只影响后续费用。</li>
+            <li><strong>首月 7 天内可退。</strong>示例规则：入会后首月 7 天内可申请全额退款；年费中途退出按未使用整月折算退还。最终以正式条款为准。</li>
+            <li><strong>本页不收款。</strong>这是交互原型，提交只生成示例回执编号，不会实际扣款或开通会员。</li>
+          </ul>
+          <p class="side-foot">例：年度 ¥328 ÷ 12 ≈ ¥27.3 / 月<br>按月付 12 个月：¥39 × 12 = ¥468</p>
+        </aside>
+      </div>
+    </section>
+    <section id="faq" class="sec" aria-labelledby="faq-title">
+      <hr class="sec-rule" aria-hidden="true">
+      <div class="faq-cols">
+        <div class="sec-head">
+          <p class="eyebrow"><span class="no">05</span><span class="dash" aria-hidden="true"></span><span>常见问题</span></p>
+          <h2 class="sec-title" id="faq-title">加入之前的五个问题</h2>
+          <p class="sec-intro">关于参与方式、缺席、退款与回执。回答里的规则为示例，正式上线以会员条款为准。</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3 class="faq-q">
+              <button type="button" class="faq-toggle" id="faq-btn-1" aria-expanded="true" aria-controls="faq-panel-1">
+                <span class="faq-num" aria-hidden="true">Q01</span>
+                <span class="faq-text">潮汐读书会适合谁？</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1">
+              <p>面向想保持阅读习惯、但需要一点外部节奏的城市年轻人。你不必是重度读者，也不必读完一本书才来——每月留出两个周六晚上（19:30–21:00）和一点读书时间，就可以加入。线下在杭州，线上同步开放。</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <h3 class="faq-q">
+              <button type="button" class="faq-toggle" id="faq-btn-2" aria-expanded="false" aria-controls="faq-panel-2">
+                <span class="faq-num" aria-hidden="true">Q02</span>
+                <span class="faq-text">线下与线上分别怎么参与？</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2" hidden>
+              <p><strong>线下：</strong>每月第二、第四个周六 19:30–21:00，在杭州湖滨书房（示例场地）举行，建议 19:15 前到场；具体地址与入场方式写在入会指引里。<strong>线上：</strong>同一时间在会员群内开直播链接，可举手发言；回放通常在次日晚间上线（示例规则）。两种方案都可自由选择到场或线上。</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <h3 class="faq-q">
+              <button type="button" class="faq-toggle" id="faq-btn-3" aria-expanded="false" aria-controls="faq-panel-3">
+                <span class="faq-num" aria-hidden="true">Q03</span>
+                <span class="faq-text">太忙、错过一场怎么办？</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3" hidden>
+              <p>每场共读都留有回放与文字纪要，往期回放和书单在会员存档里长期可看；《潮汐简报》与导读会提前一周发到你的邮箱。赶不上直播，可以看回放，也可以把问题留在共读群，领读人会在下一场开场前回应（示例规则）。</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <h3 class="faq-q">
+              <button type="button" class="faq-toggle" id="faq-btn-4" aria-expanded="false" aria-controls="faq-panel-4">
+                <span class="faq-num" aria-hidden="true">Q04</span>
+                <span class="faq-text">可以暂停、退款或改方案吗？</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4" hidden>
+              <p><strong>示例规则：</strong>入会后首月 7 天内可申请全额退款；年费中途退出，按未使用的整月折算退还；月度会员可随时暂停续费，年度会员可从下一计费周期起调整方案。正式上线前以正式会员条款为准，有疑问可写信至 <a href="mailto:hello@tide-readers.example">hello@tide-readers.example</a>。</p>
+            </div>
+          </div>
+          <div class="faq-item">
+            <h3 class="faq-q">
+              <button type="button" class="faq-toggle" id="faq-btn-5" aria-expanded="false" aria-controls="faq-panel-5">
+                <span class="faq-num" aria-hidden="true">Q05</span>
+                <span class="faq-text">怎么确认自己入会成功？</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5" hidden>
+              <p>填写 06 回执并递交后，页面会立即显示<strong>申请编号</strong>（格式 <span class="mono">TIDE-2026-XXXX</span>）、所选方案与金额；正式流程中，入会指引会在 24 小时内发送至你填写的邮箱。若超过 24 小时未收到，请先检查垃圾邮件，再联系 <a href="mailto:hello@tide-readers.example">hello@tide-readers.example</a> 并附上申请编号。注意：本页为交互原型，不会真的发送邮件或扣款。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="join" class="sec" aria-labelledby="join-title">
+      <hr class="sec-rule" aria-hidden="true">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="no">06</span><span class="dash" aria-hidden="true"></span><span>入会回执</span></p>
+        <h2 class="sec-title" id="join-title">填写读者回执</h2>
+        <p class="sec-intro">留下称呼与邮箱即可递交。入会指引（示例）会在 24 小时内发送至你的邮箱；本页只做前端演示，不会发送邮件或扣款。</p>
+      </div>
+      <div class="join-grid">
+        <div id="join-stage">
+          <form id="join-form" class="form-card" novalidate aria-labelledby="form-title" aria-describedby="form-note">
+            <h3 class="sr-only" id="form-title">入会申请表单</h3>
+            <div class="form-plan" id="form-plan">
+              <span class="fp-label">当前方案 · 同步自 04</span>
+              <span class="fp-val" id="form-plan-val">年度会员 · ¥328 / 年</span>
+              <span class="fp-note" id="form-plan-note">约 ¥27.3 / 月，比按月付 12 个月省 ¥140，含纸质年刊与入会书签。</span>
+            </div>
+            <div class="error-summary" id="error-summary" role="alert" tabindex="-1" hidden>
+              <p class="error-summary-title"><span class="err-icon" aria-hidden="true">!</span><span id="error-summary-count">请检查以下填写</span></p>
+              <ul id="error-summary-list"></ul>
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="field-name">称呼</label>
+                <span class="field-flag"><span class="req" aria-hidden="true">* </span>必填 · 2–20 字</span>
+              </div>
+              <p class="field-hint" id="field-name-hint">回执与共读现场会这样称呼你，如：林岸。</p>
+              <input class="field-input" type="text" id="field-name" name="name" autocomplete="nickname" placeholder="如：林岸" aria-describedby="field-name-hint" aria-required="true" required>
+              <p class="field-error" id="field-name-error" hidden><span class="err-icon" aria-hidden="true">!</span><span class="err-text"></span></p>
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="field-email">邮箱</label>
+                <span class="field-flag"><span class="req" aria-hidden="true">* </span>必填 · 接收指引</span>
+              </div>
+              <p class="field-hint" id="field-email-hint">用于接收入会指引与《潮汐简报》，不会公开，如：lin@example.com。</p>
+              <input class="field-input" type="email" id="field-email" name="email" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="field-email-hint" aria-required="true" required>
+              <p class="field-error" id="field-email-error" hidden><span class="err-icon" aria-hidden="true">!</span><span class="err-text"></span></p>
+            </div>
+            <div class="field">
+              <div class="field-label-row">
+                <label class="field-label" for="field-reading">最近在读或阅读偏好</label>
+                <span class="field-flag">选填 · ≤60 字</span>
+              </div>
+              <p class="field-hint" id="field-reading-hint">写一本最近在读的书、一个偏好的主题，或留空。</p>
+              <textarea class="field-input" id="field-reading" name="reading" rows="3" placeholder="如：在读《潮间带笔记》，偏爱自然与城市主题。" aria-describedby="field-reading-hint"></textarea>
+              <p class="field-error" id="field-reading-error" hidden><span class="err-icon" aria-hidden="true">!</span><span class="err-text"></span></p>
+            </div>
+            <div class="field">
+              <label class="field-check" for="field-mail">
+                <input type="checkbox" id="field-mail" name="mail" checked aria-describedby="field-mail-hint">
+                <span class="check-text">接收会务邮件<span class="check-sub" id="field-mail-hint">共读提醒、场次变更与回执通知。选填，不勾选不影响递交。</span></span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submit-btn"><span id="submit-label">递交入会申请</span> <span class="btn-arrow" aria-hidden="true">→</span></button>
+              <p class="form-foot" id="form-note">本页为交互原型：不会实际扣款、开通或发送邮件；刷新后表单会重置。</p>
+            </div>
+          </form>
+          <div class="receipt" id="receipt" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+        <aside class="form-aside" aria-labelledby="aside-title">
+          <h3 class="side-title" id="aside-title">回执会写明什么</h3>
+          <ul class="side-list">
+            <li><strong>你的称呼与邮箱</strong>：去掉首尾空格后显示；回到表单时保留你填写的内容。</li>
+            <li><strong>方案与金额</strong>：与 04 当前所选一致，显示会员类型、周期与应付金额。</li>
+            <li><strong>申请编号</strong>：形如 <span class="mono">TIDE-2026-XXXX</span>，同一次会话再次递交会递增。</li>
+            <li><strong>下一步</strong>：入会指引会在 24 小时内发送至你的邮箱（示例）。</li>
+          </ul>
+          <p class="aside-note"><strong>没收到邮件？</strong>请先查看垃圾邮件，或写信至 <a class="aside-mail" href="mailto:hello@tide-readers.example">hello@tide-readers.example</a>。</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="site-foot" aria-labelledby="foot-title">
+  <div class="shell foot-grid">
+    <div>
+      <p class="foot-brand" id="foot-title">潮汐读书会</p>
+      <p class="foot-vol">TIDE READERS · VOL. 01 · 2026<br>每月两次共读 · 杭州线下 + 线上同步</p>
+    </div>
+    <div class="foot-note">
+      <p>本页为交互原型，价格、场次与日期均为虚构示例。入会、退款与邮件规则正式上线前以会员条款为准。</p>
+      <p>联系：<a href="mailto:hello@tide-readers.example">hello@tide-readers.example</a></p>
+    </div>
+    <nav class="foot-links" aria-label="页脚导航">
+      <a href="#cover">回到顶部 ↑</a>
+      <a href="#faq">常见问题</a>
+      <a href="#plans">订阅方式</a>
+      <a href="#join">入会回执</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- 04 方案切换 ---------- */
+  var PLANS = {
+    yearly: {
+      amount: '¥328', per: '/ 年',
+      noteHTML: '约 <strong>¥27.3 / 月</strong>，一次付清 12 个月。',
+      saveHTML: '<span class="save-mark">省 ¥140</span>比按月付 12 个月（¥468）少付。',
+      summary: '年度会员：每月两次共读 + 《潮汐简报》 + 共读群与往期存档；另含纸质年刊与入会书签。',
+      cta: '以年度会员加入 · ¥328 / 年',
+      live: '已选年度会员，¥328 / 年，约 ¥27.3 / 月，比按月付省 ¥140',
+      formVal: '年度会员 · ¥328 / 年',
+      formNote: '约 ¥27.3 / 月，比按月付 12 个月省 ¥140，含纸质年刊与入会书签。',
+      receiptType: '年度会员', receiptAmount: '¥328 / 年（约 ¥27.3 / 月）'
+    },
+    monthly: {
+      amount: '¥39', per: '/ 月',
+      noteHTML: '每月支付 <strong>¥39</strong>，按月续费。',
+      saveHTML: '<span class="save-mark is-alt">按月</span>无长期承诺，可随时调整方案或暂停。',
+      summary: '月度会员：每月两次共读 + 《潮汐简报》 + 共读群与往期存档；不含额外纸刊与入会书签。',
+      cta: '以月度会员加入 · ¥39 / 月',
+      live: '已选月度会员，¥39 / 月，按月支付，无长期承诺',
+      formVal: '月度会员 · ¥39 / 月',
+      formNote: '按月支付，无长期承诺，可随时调整方案或暂停。',
+      receiptType: '月度会员', receiptAmount: '¥39 / 月'
+    }
+  };
+  var state = { plan: 'yearly' };
+  var planRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="plan"]'));
+
+  function setPlan(value, announce) {
+    if (!PLANS[value]) return;
+    state.plan = value;
+    var p = PLANS[value];
+    $('price-amount').textContent = p.amount;
+    $('price-per').textContent = p.per;
+    $('price-note').innerHTML = p.noteHTML;
+    $('price-save').innerHTML = p.saveHTML;
+    $('plan-summary-text').textContent = p.summary;
+    $('plan-cta').innerHTML = p.cta + ' <span class="btn-arrow" aria-hidden="true">↓</span>';
+    $('form-plan-val').textContent = p.formVal;
+    $('form-plan-note').textContent = p.formNote;
+    $('form-plan').classList.toggle('is-monthly', value === 'monthly');
+    $('form-plan').setAttribute('data-plan', value);
+    if (announce) $('plan-live').textContent = p.live;
+  }
+  planRadios.forEach(function (r) {
+    r.addEventListener('change', function () { if (r.checked) setPlan(r.value, true); });
+  });
+  setPlan('yearly', false);
+
+  /* ---------- 05 FAQ 手风琴 ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.faq-toggle'), function (btn) {
+    btn.addEventListener('click', function () {
+      var panel = document.getElementById(btn.getAttribute('aria-controls'));
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!expanded));
+      if (panel) panel.hidden = expanded;
+    });
+  });
+
+  /* ---------- 桌面期号轨：当前章节高亮 ---------- */
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail-list a'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('data-rail')] = a; });
+    function mark(id) {
+      links.forEach(function (a) {
+        var on = a.getAttribute('data-rail') === id;
+        a.classList.toggle('is-current', on);
+        if (on) { a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); }
+      });
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) mark(en.target.id); });
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+    Object.keys(byId).forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (sec) io.observe(sec);
+    });
+    mark('cover');
+  })();
+  /* ---------- 06 入会回执表单 ---------- */
+  var form = $('join-form');
+  var submitBtn = $('submit-btn');
+  var submitLabel = $('submit-label');
+  var HINTS = { name: 'field-name-hint', email: 'field-email-hint', reading: 'field-reading-hint' };
+  var FIELDS = {
+    name: { id: 'field-name', err: 'field-name-error', label: '称呼', hasError: false, lastMsg: '' },
+    email: { id: 'field-email', err: 'field-email-error', label: '邮箱', hasError: false, lastMsg: '' },
+    reading: { id: 'field-reading', err: 'field-reading-error', label: '阅读偏好', hasError: false, lastMsg: '' }
+  };
+  var ORDER = ['name', 'email', 'reading'];
+
+  function validateField(key, raw) {
+    var s = String(raw == null ? '' : raw).trim(), n = s.length;
+    if (key === 'name') {
+      if (!n) return '请填写称呼，例如：林岸（2–20 个字）。';
+      if (n < 2) return '称呼至少 2 个字，请写完整一些（例如：林岸）。';
+      if (n > 20) return '称呼最多 20 个字，请缩短后重试（当前 ' + n + ' 字）。';
+      return '';
+    }
+    if (key === 'email') {
+      if (!n) return '请填写邮箱，入会指引会发送到这里。';
+      if (n > 120) return '邮箱最多 120 个字符，请检查后重试。';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return '邮箱格式不对，请检查是否缺少 @ 或域名后缀（例如：lin@example.com）。';
+      return '';
+    }
+    if (key === 'reading') {
+      if (n > 60) return '阅读偏好最多 60 个字，请精简后重试（当前 ' + n + ' 字）。';
+      return '';
+    }
+    return '';
+  }
+
+  function setFieldError(key, msg) {
+    var f = FIELDS[key], el = $(f.id), box = $(f.err), text = box.querySelector('.err-text');
+    f.lastMsg = msg || '';
+    if (msg) {
+      f.hasError = true;
+      text.textContent = msg;
+      box.hidden = false;
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', HINTS[key] + ' ' + f.err);
+    } else {
+      f.hasError = false;
+      text.textContent = '';
+      box.hidden = true;
+      el.removeAttribute('aria-invalid');
+      el.setAttribute('aria-describedby', HINTS[key]);
+    }
+  }
+
+  var summaryBox = $('error-summary');
+  var summaryList = $('error-summary-list');
+  var summaryCount = $('error-summary-count');
+  function summaryVisible() { return !summaryBox.hidden; }
+  function collectErrors() {
+    var out = [];
+    ORDER.forEach(function (key) {
+      if (FIELDS[key].hasError) out.push({ key: key, label: FIELDS[key].label, msg: FIELDS[key].lastMsg });
+    });
+    return out;
+  }
+  function renderSummary(errors) {
+    while (summaryList.firstChild) summaryList.removeChild(summaryList.firstChild);
+    if (!errors.length) { summaryBox.hidden = true; summaryCount.textContent = ''; return; }
+    summaryCount.textContent = '请检查以下 ' + errors.length + ' 处填写';
+    errors.forEach(function (item) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + FIELDS[item.key].id;
+      a.textContent = item.label + '：' + item.msg;
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var target = $(FIELDS[item.key].id);
+        target.focus();
+        if (target.scrollIntoView) target.scrollIntoView({ block: 'center' });
+      });
+      li.appendChild(a);
+      summaryList.appendChild(li);
+    });
+    summaryBox.hidden = false;
+  }
+
+  ORDER.forEach(function (key) {
+    var el = $(FIELDS[key].id);
+    el.addEventListener('input', function () {
+      var f = FIELDS[key];
+      if (!f.hasError) return;
+      var msg = validateField(key, el.value);
+      if (msg !== f.lastMsg) {
+        setFieldError(key, msg);
+        if (summaryVisible()) renderSummary(collectErrors());
+      }
+    });
+  });
+
+  var submitting = false;
+  var seq = 2041;
+  function nextReceiptNo() {
+    seq += 1;
+    if (seq > 9999) seq = 2042;
+    return 'TIDE-2026-' + String(seq).padStart(4, '0');
+  }
+  function setBusy(on) {
+    Array.prototype.forEach.call(form.querySelectorAll('input, textarea'), function (el) { el.disabled = on; });
+    planRadios.forEach(function (r) { r.disabled = on; });
+  }
+  function editApplication() {
+    var r = $('receipt');
+    r.innerHTML = '';
+    r.removeAttribute('aria-labelledby');
+    form.hidden = false;
+    ORDER.forEach(function (key) { setFieldError(key, ''); });
+    renderSummary([]);
+    $('field-name').focus();
+  }
+  function showReceipt(data) {
+    var p = PLANS[data.plan];
+    var box = $('receipt');
+    form.hidden = true;
+    box.setAttribute('aria-labelledby', 'receipt-title');
+    box.innerHTML =
+      '<p class="receipt-kicker"><span aria-hidden="true">✓</span> 读者回执 · 已收到申请</p>' +
+      '<h3 class="receipt-title" id="receipt-title" tabindex="-1">入会申请已收到，潮汐见。</h3>' +
+      '<p class="receipt-intro">以下是本次递交的摘要，请保存申请编号。资料有误可点「修改申请」返回，已填内容会保留。</p>' +
+      '<div class="receipt-no"><span class="rn-label">申请编号</span><span class="rn-val" id="receipt-no"></span></div>' +
+      '<dl class="receipt-dl">' +
+        '<div><dt>称呼</dt><dd id="receipt-name"></dd></div>' +
+        '<div><dt>邮箱</dt><dd id="receipt-email"></dd></div>' +
+        '<div><dt>会员类型</dt><dd id="receipt-plan"></dd></div>' +
+        '<div><dt>应付金额</dt><dd id="receipt-amount"></dd></div>' +
+        '<div><dt>阅读偏好</dt><dd id="receipt-reading"></dd></div>' +
+        '<div><dt>会务邮件</dt><dd id="receipt-mail"></dd></div>' +
+      '</dl>' +
+      '<div class="receipt-next"><strong>下一步</strong>入会指引会在 24 小时内发送至你的邮箱；如未收到请联系 <a href="mailto:hello@tide-readers.example">hello@tide-readers.example</a>。</div>' +
+      '<div class="receipt-actions"><button type="button" class="btn btn-ghost" id="edit-btn">修改申请</button></div>' +
+      '<p class="receipt-fine">本页为交互原型：未实际扣款或发送邮件；申请编号为会话内递增的示例编号。</p>';
+    box.querySelector('#receipt-no').textContent = nextReceiptNo();
+    box.querySelector('#receipt-name').textContent = data.name;
+    box.querySelector('#receipt-email').textContent = data.email;
+    box.querySelector('#receipt-plan').textContent = p.receiptType;
+    box.querySelector('#receipt-amount').textContent = p.receiptAmount;
+    box.querySelector('#receipt-reading').textContent = data.reading || '未填写';
+    box.querySelector('#receipt-mail').textContent = data.mail ? '已勾选，接收共读提醒与会务通知' : '未勾选，仅发送与本次申请相关的回执';
+    box.querySelector('#edit-btn').addEventListener('click', editApplication);
+    box.querySelector('#receipt-title').focus();
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (submitting) return;
+    var errors = [];
+    ORDER.forEach(function (key) {
+      var msg = validateField(key, $(FIELDS[key].id).value);
+      setFieldError(key, msg);
+      if (msg) errors.push({ key: key, label: FIELDS[key].label, msg: msg });
+    });
+    renderSummary(errors);
+    if (errors.length) {
+      $(FIELDS[errors[0].key].id).focus();
+      return;
+    }
+    submitting = true;
+    var snapshot = {
+      name: $('field-name').value.trim(),
+      email: $('field-email').value.trim(),
+      reading: $('field-reading').value.trim(),
+      mail: $('field-mail').checked,
+      plan: state.plan
+    };
+    setBusy(true);
+    submitBtn.disabled = true;
+    submitBtn.setAttribute('aria-busy', 'true');
+    form.setAttribute('aria-busy', 'true');
+    submitLabel.textContent = '正在递交…';
+    window.setTimeout(function () {
+      submitting = false;
+      setBusy(false);
+      submitBtn.disabled = false;
+      submitBtn.removeAttribute('aria-busy');
+      form.removeAttribute('aria-busy');
+      submitLabel.textContent = '递交入会申请';
+      showReceipt(snapshot);
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>

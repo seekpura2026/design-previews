@@ -1,0 +1,1937 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>编辑告警规则 · 北辰云告警中心</title>
+<style>
+/* ============================================================
+   北辰云 · 告警中心 — 告警规则创建/编辑页（自包含原型）
+   语义令牌按 AlertRule/DESIGN.md §2；不引入任何外部字体/脚本/样式/图片
+   ============================================================ */
+:root {
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(240 10% 4%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(240 10% 4%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(240 10% 4%);
+  --primary: hsl(240 6% 10%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(240 5% 96%);
+  --secondary-foreground: hsl(240 6% 10%);
+  --muted: hsl(240 5% 96%);
+  --muted-foreground: hsl(240 4% 40%);
+  --accent: hsl(240 5% 96%);
+  --accent-foreground: hsl(240 6% 10%);
+  --destructive: hsl(0 72% 42%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --destructive-soft: hsl(0 86% 97%);
+  --border: hsl(240 6% 90%);
+  /* 控件边界用 hsl(240 6% 56%)：对白实测 3.49:1（≥3:1，WCAG 1.4.11）；DESIGN.md 已同步 */
+  --input: hsl(240 6% 56%);
+  --ring: hsl(240 6% 10%);
+  --radius: 0.625rem;
+  --warning: hsl(32 95% 34%);
+  --warning-soft: hsl(45 93% 94%);
+  --success: hsl(152 58% 28%);
+  --success-soft: hsl(145 55% 95%);
+  --info: hsl(221 70% 42%);
+  --info-soft: hsl(214 90% 96%);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+  --demo-bg: hsl(45 93% 92%);
+  --demo-border: hsl(36 70% 45%);
+  --demo-ink: hsl(28 60% 22%);
+  --demo-note: hsl(28 55% 28%);
+  --demo-control-border: hsl(36 45% 50%);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+h1, h2, h3, p, dl, dt, dd, ul, ol, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { display: block; }
+
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+#page-title:focus, #state-title:focus, #main-content:focus { outline: none; }
+
+.skip-link {
+  position: absolute; left: 12px; top: -64px; z-index: 1000;
+  background: var(--primary); color: var(--primary-foreground);
+  padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: 550;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+.container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 24px; }
+
+/* ---------- 原型演示控制条（非产品界面） ---------- */
+.demo-bar {
+  background: var(--demo-bg);
+  border-bottom: 1px dashed var(--demo-border);
+  color: var(--demo-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.demo-bar-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-block: 8px; }
+.demo-tag { font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+.demo-field { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.demo-select-wrap { position: relative; display: inline-flex; min-width: 0; max-width: 100%; }
+.demo-select-wrap::after {
+  content: ""; position: absolute; right: 9px; top: 50%; width: 5px; height: 5px;
+  border-right: 1.5px solid var(--demo-ink); border-bottom: 1.5px solid var(--demo-ink);
+  transform: translateY(-68%) rotate(45deg); pointer-events: none;
+}
+.demo-field select {
+  appearance: none; -webkit-appearance: none;
+  background-color: #fff;
+  border: 1px solid var(--demo-control-border); border-radius: 5px;
+  padding: 3px 22px 3px 8px; min-height: 28px; max-width: 100%;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--demo-ink);
+  cursor: pointer;
+}
+.demo-btn {
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--demo-ink);
+  background: #fff; border: 1px solid var(--demo-control-border); border-radius: 5px;
+  padding: 3px 10px; min-height: 28px;
+  transition: background-color 140ms ease;
+}
+.demo-btn:hover { background: hsl(45 80% 86%); }
+.demo-note { color: var(--demo-note); font-size: 11px; }
+
+/* ---------- 顶栏（产品） ---------- */
+.topbar { background: #fff; border-bottom: 1px solid var(--border); }
+.topbar-inner { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; font-size: 15px; letter-spacing: 0.01em; white-space: nowrap; }
+.brand-mark { width: 26px; height: 26px; flex: none; }
+.topbar-sep { color: var(--muted-foreground); font-size: 14px; }
+.crumbs { min-width: 0; }
+.crumbs ol { display: flex; align-items: center; font-size: 13px; color: var(--muted-foreground); white-space: nowrap; }
+.crumbs li { display: inline-flex; align-items: center; }
+.crumbs li + li::before { content: "/"; margin: 0 7px; color: var(--muted-foreground); }
+.crumbs li[aria-current="page"] { color: var(--foreground); font-weight: 550; }
+.user-chip { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--secondary); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; line-height: 1;
+}
+.user-name { font-size: 13px; font-weight: 550; }
+.user-role { font-size: 12.5px; color: var(--muted-foreground); }
+
+/* ---------- 主内容 ---------- */
+main#main-content { display: flex; flex-direction: column; min-height: calc(100vh - 56px); padding-top: 20px; }
+.view { flex: 1 0 auto; }
+.site-footer { margin-top: auto; padding: 28px 0 24px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+
+/* ---------- 页面标题区 ---------- */
+.page-head { margin-bottom: 16px; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: transparent; border: 0; border-radius: 6px;
+  padding: 4px 8px 4px 4px; margin-left: -4px; min-height: 32px;
+  color: var(--muted-foreground); font-size: 13px; font-weight: 500;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.back-btn:hover:not(:disabled) { color: var(--foreground); background: var(--accent); }
+.back-btn:disabled { color: var(--muted-foreground); cursor: not-allowed; }
+.back-btn svg { width: 15px; height: 15px; flex: none; }
+.page-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 8px; }
+.title-meta { min-width: 0; }
+.title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+h1#page-title { font-size: 24px; line-height: 1.3; font-weight: 650; letter-spacing: -0.01em; }
+.rule-id {
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.5;
+  color: var(--muted-foreground); background: var(--secondary);
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.dirty-flag {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--warning); font-size: 12.5px; font-weight: 550; white-space: nowrap;
+}
+.dirty-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warning); flex: none; }
+.page-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 0 14px; border-radius: 6px;
+  border: 1px solid transparent; background: transparent;
+  font-size: 13.5px; font-weight: 550; line-height: 1.2; white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.btn-primary:hover:not(:disabled) { background: hsl(240 6% 20%); border-color: hsl(240 6% 20%); }
+.btn-outline { background: #fff; color: var(--foreground); border-color: var(--input); }
+.btn-outline:hover:not(:disabled) { background: var(--accent); }
+.btn-ghost { background: transparent; color: var(--foreground); border-color: transparent; }
+.btn-ghost:hover:not(:disabled) { background: var(--accent); }
+.btn-destructive { background: var(--destructive); color: var(--destructive-foreground); border-color: var(--destructive); }
+.btn-destructive:hover:not(:disabled) { background: hsl(0 72% 34%); border-color: hsl(0 72% 34%); }
+.btn-danger-outline { background: #fff; color: var(--destructive); border-color: var(--destructive); }
+.btn-danger-outline:hover:not(:disabled) { background: var(--destructive-soft); }
+.btn-sm { min-height: 34px; padding: 0 10px; font-size: 13px; }
+.btn:disabled {
+  cursor: not-allowed;
+  background: hsl(240 5% 90%); color: hsl(240 6% 28%); border-color: hsl(240 6% 72%);
+}
+.btn-ghost:disabled { background: transparent; color: var(--muted-foreground); border-color: transparent; }
+
+.spinner {
+  display: inline-block; width: 14px; height: 14px; flex: none;
+  border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- 布局 ---------- */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+.form-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.side-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; position: sticky; top: 76px; }
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: var(--card); color: var(--card-foreground);
+  border: 1px solid var(--border); border-radius: 10px; padding: 20px;
+  box-shadow: 0 1px 2px hsl(240 10% 4% / 0.04);
+  min-width: 0;
+}
+.card-head { margin-bottom: 16px; }
+.card-head h2 { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.card-desc { margin-top: 4px; font-size: 12.5px; line-height: 1.55; color: var(--muted-foreground); }
+.card-danger { border-color: hsl(0 55% 84%); }
+.card-danger .card-desc { color: var(--muted-foreground); }
+
+/* ---------- 表单字段 ---------- */
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.field-label {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px;
+  font-size: 13.5px; font-weight: 550; line-height: 1.4; color: var(--foreground);
+}
+.req-mark { color: var(--destructive); font-weight: 700; }
+.req-label {
+  font-size: 11px; font-weight: 500; line-height: 1.5; color: var(--muted-foreground);
+  background: var(--secondary); border: 1px solid var(--border); border-radius: 4px;
+  padding: 0 5px; white-space: nowrap;
+}
+.control {
+  width: 100%; min-height: 40px; padding: 8px 12px;
+  background: #fff; border: 1px solid var(--input); border-radius: 6px;
+  font-size: 14px; line-height: 1.4; color: var(--foreground);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.control::placeholder { color: hsl(240 4% 42%); opacity: 1; }
+.control:hover:not(:disabled) { border-color: hsl(240 6% 38%); }
+.control:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-color: var(--ring); }
+.control[aria-invalid="true"] { border-color: var(--destructive); box-shadow: inset 0 0 0 1px var(--destructive); }
+.control:disabled { background: hsl(240 5% 97%); color: var(--muted-foreground); border-color: hsl(240 6% 74%); cursor: not-allowed; }
+.select-wrap { position: relative; display: block; min-width: 0; }
+.select-wrap::after {
+  content: ""; position: absolute; right: 14px; top: 50%; width: 6px; height: 6px;
+  border-right: 1.5px solid var(--foreground); border-bottom: 1.5px solid var(--foreground);
+  transform: translateY(-68%) rotate(45deg); pointer-events: none;
+}
+.select-wrap:has(select:disabled)::after { border-color: var(--muted-foreground); }
+select.control { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 36px; }
+select.control:disabled { cursor: not-allowed; }
+input[type="number"].control { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"].control::-webkit-outer-spin-button,
+input[type="number"].control::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.input-group { display: flex; align-items: stretch; min-width: 0; }
+.input-group .control { border-top-right-radius: 0; border-bottom-right-radius: 0; flex: 1 1 auto; min-width: 0; }
+.input-suffix {
+  display: inline-flex; align-items: center; flex: none;
+  padding: 0 12px; background: var(--secondary);
+  border: 1px solid var(--input); border-left: 0; border-radius: 0 6px 6px 0;
+  color: var(--muted-foreground); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap;
+}
+.input-group.no-suffix .input-suffix { display: none; }
+.input-group.no-suffix .control { border-radius: 6px; }
+.input-group:has(.control[aria-invalid="true"]) .input-suffix { border-color: var(--destructive); }
+
+/* 表单隐式提交代理：视觉隐藏、不参与 Tab 顺序、对辅助技术隐藏；使 Enter 提交与 form submit 语义真实可用 */
+.sr-submit {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+  white-space: nowrap; border: 0; opacity: 0; pointer-events: none;
+}
+.helper { font-size: 12.5px; line-height: 1.5; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.field-error {
+  display: flex; align-items: flex-start; gap: 5px;
+  font-size: 12.5px; line-height: 1.5; font-weight: 550; color: var(--destructive);
+  overflow-wrap: anywhere;
+}
+.field-error svg { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+
+.cond-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+
+/* ---------- 单选/复选卡片 ---------- */
+.fieldset > legend { padding: 0; margin-bottom: 8px; }
+.fieldset > .helper { margin-top: 8px; }
+.fieldset > .field-error { margin-top: 8px; }
+.choice-grid { display: grid; gap: 10px; }
+.choice-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choice-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice-card {
+  position: relative; display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 12px; min-height: 48px; min-width: 0;
+  background: #fff; border: 1px solid var(--input); border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  --choice-strong: var(--primary);
+  --choice-wash: hsl(240 6% 96%);
+}
+.choice-card:hover { background: var(--accent); }
+.choice-card:has(.choice-input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.choice-input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; margin: 0; pointer-events: none; }
+.choice-content { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.choice-title {
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+  font-size: 13.5px; font-weight: 550; line-height: 1.45; overflow-wrap: anywhere;
+}
+.choice-desc { font-size: 12px; line-height: 1.45; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.choice-check {
+  flex: none; width: 18px; height: 18px; margin-top: 1px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--input); border-radius: 5px; background: #fff;
+  color: transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.choice-check svg { width: 12px; height: 12px; }
+.choice-card:has(.choice-input:checked) {
+  background: var(--choice-wash);
+  border-color: var(--choice-strong);
+  box-shadow: inset 0 0 0 2px var(--choice-strong);
+}
+.choice-card:has(.choice-input:checked) .choice-check {
+  background: var(--choice-strong); border-color: var(--choice-strong); color: #fff;
+}
+.choice-card:has(.choice-input:disabled) { cursor: not-allowed; background: hsl(240 5% 97%); }
+.choice-card:has(.choice-input:disabled):has(.choice-input:checked) { background: var(--choice-wash); }
+.choice-radio .choice-check { border-radius: 50%; }
+.choice-critical { --choice-strong: var(--destructive); --choice-wash: hsl(0 86% 97%); }
+.choice-warning { --choice-strong: var(--warning); --choice-wash: var(--warning-soft); }
+.choice-info { --choice-strong: var(--info); --choice-wash: var(--info-soft); }
+.sev-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.sev-critical { background: var(--destructive); }
+.sev-warning { background: var(--warning); }
+.sev-info { background: var(--info); }
+
+/* ---------- 条件预览 / 测试结果 ---------- */
+.preview-box {
+  background: var(--secondary); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+}
+.preview-label { font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em; color: var(--muted-foreground); }
+.preview-text { font-size: 13px; line-height: 1.6; color: var(--foreground); overflow-wrap: anywhere; }
+.test-result {
+  border: 1px solid hsl(152 35% 76%); background: var(--success-soft);
+  border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+}
+.test-result-head { display: flex; align-items: center; gap: 6px; color: var(--success); }
+.test-result-head svg { width: 16px; height: 16px; flex: none; }
+.test-result-head h3 { font-size: 13.5px; font-weight: 600; line-height: 1.45; }
+.test-result-body { font-size: 13px; line-height: 1.65; color: var(--foreground); overflow-wrap: anywhere; }
+.test-result-note { font-size: 12px; line-height: 1.5; color: hsl(152 35% 24%); }
+
+/* ---------- 右栏：状态 / 摘要 / 危险区 ---------- */
+.switch-row { padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.switch-label {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 40px;
+  cursor: pointer; font-size: 14px; font-weight: 550;
+}
+.switch-input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; margin: 0; }
+.switch-track {
+  position: relative; width: 40px; height: 24px; flex: none;
+  border-radius: 999px; background: hsl(240 6% 84%); border: 1px solid var(--input);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.switch-knob {
+  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; border: 1px solid var(--input);
+  transition: transform 140ms ease, border-color 140ms ease;
+}
+.switch-input:checked + .switch-track { background: var(--primary); border-color: var(--primary); }
+.switch-input:checked + .switch-track .switch-knob { transform: translateX(16px); border-color: #fff; }
+.switch-input:focus-visible + .switch-track { outline: 2px solid var(--ring); outline-offset: 2px; }
+.switch-input:disabled + .switch-track { background: hsl(240 6% 80%); }
+.switch-input:disabled:checked + .switch-track { background: hsl(240 6% 34%); border-color: hsl(240 6% 34%); }
+.switch-label:has(.switch-input:disabled) { cursor: not-allowed; }
+.switch-desc { margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--muted-foreground); }
+
+.summary-title { font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--muted-foreground); margin-bottom: 10px; }
+.summary-list { display: flex; flex-direction: column; gap: 10px; }
+.summary-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; font-size: 13px; line-height: 1.5; }
+.summary-row dt { color: var(--muted-foreground); }
+.summary-row dd { min-width: 0; color: var(--foreground); overflow-wrap: anywhere; }
+.sum-names { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted-foreground); }
+.last-saved {
+  margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border);
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55;
+  color: var(--muted-foreground); overflow-wrap: anywhere;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 1px 8px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.badge-critical { background: var(--destructive-soft); color: var(--destructive); border-color: hsl(0 60% 84%); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); border-color: hsl(38 70% 74%); }
+.badge-info { background: var(--info-soft); color: var(--info); border-color: hsl(221 60% 80%); }
+.card-danger .btn { width: 100%; }
+
+/* ---------- 提示 Alert ---------- */
+.alerts { display: flex; flex-direction: column; gap: 10px; }
+.alert {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border: 1px solid transparent; border-radius: 8px;
+  font-size: 13.5px; line-height: 1.55;
+}
+.alert > svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.alert-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.alert-title { font-weight: 600; }
+.alert-text { overflow-wrap: anywhere; }
+.alert-destructive { background: var(--destructive-soft); border-color: hsl(0 60% 82%); color: var(--foreground); }
+.alert-destructive > svg { color: var(--destructive); }
+.alert-destructive .alert-title { color: var(--destructive); }
+.alert-success { background: var(--success-soft); border-color: hsl(152 45% 76%); color: var(--foreground); }
+.alert-success > svg { color: var(--success); }
+.alert-success .alert-text { color: var(--success); font-weight: 550; }
+.alert-links { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.alert-links li { display: inline-flex; align-items: center; gap: 5px; }
+.alert-links li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--destructive); flex: none; }
+.error-link { color: var(--destructive); font-weight: 550; text-decoration: underline; text-underline-offset: 2px; border-radius: 3px; }
+.error-link:hover { color: hsl(0 72% 32%); }
+
+/* ---------- 整页状态与边界屏 ---------- */
+.state-view { display: flex; align-items: center; justify-content: center; padding: 48px 0 32px; min-height: 58vh; }
+.state-card {
+  width: 100%; max-width: 520px; text-align: center;
+  background: #fff; border: 1px solid var(--border); border-radius: 14px;
+  padding: 36px 28px; box-shadow: 0 1px 2px hsl(240 10% 4% / 0.04);
+}
+.state-icon {
+  width: 44px; height: 44px; margin: 0 auto 16px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--secondary); color: var(--foreground);
+}
+.state-icon svg { width: 22px; height: 22px; }
+.state-card[data-tone="danger"] .state-icon { background: var(--destructive-soft); color: var(--destructive); }
+.state-card[data-tone="warning"] .state-icon { background: var(--warning-soft); color: var(--warning); }
+.state-card[data-tone="success"] .state-icon { background: var(--success-soft); color: var(--success); }
+.state-card h1 { font-size: 20px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.state-desc { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.state-actions { margin-top: 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* ---------- 加载骨架 ---------- */
+.loading-status { display: flex; align-items: center; gap: 8px; margin: -4px 0 14px; font-size: 12.5px; color: var(--muted-foreground); }
+.sk {
+  display: block; border-radius: 6px;
+  background: linear-gradient(90deg, hsl(240 5% 94%) 25%, hsl(240 5% 88%) 37%, hsl(240 5% 94%) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.sk-back { width: 112px; height: 16px; margin-bottom: 14px; }
+.sk-h1 { width: 190px; height: 30px; }
+.sk-chip { width: 112px; height: 22px; }
+.sk-btn { width: 104px; height: 40px; }
+.skeleton-card { display: flex; flex-direction: column; gap: 12px; }
+.sk-title { width: 96px; height: 18px; }
+.sk-label { width: 76px; height: 13px; }
+.sk-input { width: 100%; height: 40px; }
+.sk-line { width: 100%; height: 13px; }
+.sk-short { width: 58%; }
+.sk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.sk-field { display: flex; flex-direction: column; gap: 8px; }
+.sk-choice { width: 100%; height: 72px; border-radius: 8px; }
+.sk-choice-sm { width: 100%; height: 48px; border-radius: 8px; }
+.sk-preview { width: 100%; height: 58px; border-radius: 8px; }
+.sk-choices2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sk-switch { width: 100%; height: 44px; border-radius: 8px; }
+
+/* ---------- 原生 dialog ---------- */
+dialog.modal {
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+  overflow: auto; padding: 22px;
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--popover); color: var(--popover-foreground);
+  box-shadow: 0 12px 32px hsl(240 10% 4% / 0.18), 0 2px 6px hsl(240 10% 4% / 0.08);
+}
+dialog.modal::backdrop { background: hsl(240 10% 4% / 0.45); }
+.dialog-icon {
+  width: 40px; height: 40px; border-radius: 10px; margin-bottom: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--destructive-soft); color: var(--destructive);
+}
+.dialog-icon.warning-icon { background: var(--warning-soft); color: var(--warning); }
+.dialog-icon svg { width: 20px; height: 20px; }
+.dialog-title { font-size: 17px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.dialog-desc { margin-top: 8px; font-size: 13.5px; line-height: 1.65; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.dialog-actions { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+/* 弹层默认焦点按钮（取消 / 继续编辑）在鼠标打开时也显示焦点环，提示 Enter 将触发的动作 */
+.modal .btn:focus { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side-col { position: static; }
+}
+@media (max-width: 640px) {
+  .container { padding-inline: 16px; }
+  .crumbs li.crumb-mid { display: none; }
+  .topbar-sep { display: none; }
+  .page-head-row { flex-direction: column; align-items: stretch; gap: 12px; }
+  .page-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .page-actions .btn { width: 100%; }
+  h1#page-title { font-size: 22px; }
+  .card { padding: 16px; }
+  .cond-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .choice-grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 38px; }
+  .control { min-height: 44px; }
+  .sk-grid3 { grid-template-columns: minmax(0, 1fr); }
+  .state-card { padding: 28px 20px; }
+  .state-actions { flex-direction: column; }
+  .state-actions .btn { width: 100%; }
+  .dialog-actions { flex-direction: column; align-items: stretch; }
+  .dialog-actions .btn { width: 100%; }
+}
+@media (max-width: 520px) {
+  .user-role { display: none; }
+  .demo-bar-inner { gap: 6px 10px; }
+  .demo-note { flex-basis: 100%; }
+}
+@media (max-width: 360px) {
+  /* 最窄视口（如 320）：渠道卡改单列，避免「邮件 · 值班 / 邮箱」这类碎换行 */
+  .choice-grid-2 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .choice-card { padding: 10px; gap: 8px; }
+  .choice-title { font-size: 13px; }
+}
+
+/* ---------- 减少动态偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .sk { animation: none !important; background: hsl(240 5% 92%); }
+  .spinner { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+
+<!-- 原型演示控制条：非产品界面 -->
+<div class="demo-bar" role="region" aria-label="原型演示控制">
+  <div class="container demo-bar-inner">
+    <span class="demo-tag">原型演示控制 · 非产品界面</span>
+    <label class="demo-field" for="demo-scene">
+      <span>页面场景</span>
+      <span class="demo-select-wrap">
+        <select id="demo-scene">
+          <option value="edit" selected>编辑已有规则</option>
+          <option value="new">新建空白规则</option>
+          <option value="load-fail">加载失败</option>
+          <option value="permission">无权限</option>
+          <option value="empty">暂无规则（空状态）</option>
+        </select>
+      </span>
+    </label>
+    <label class="demo-field" for="demo-save">
+      <span>下次保存</span>
+      <span class="demo-select-wrap">
+        <select id="demo-save">
+          <option value="success" selected>成功</option>
+          <option value="fail">失败</option>
+        </select>
+      </span>
+    </label>
+    <button type="button" class="demo-btn" id="demo-reset">重置演示</button>
+    <span class="demo-note">切换场景会重新加载；刷新页面即重置</span>
+  </div>
+</div>
+
+<!-- 产品顶栏 -->
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="topbar-left">
+      <span class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
+          <rect x="1" y="1" width="26" height="26" rx="6" fill="hsl(240 6% 10%)"/>
+          <path d="M9.2 7.8v12.4M6.4 11.6h4.4M6.4 16h4.4M18.8 7.8v12.4M18.8 7.8h-4.6v5.2h4.6M14.2 13l4.6 7.2" fill="none" stroke="hsl(0 0% 98%)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">北辰云</span>
+      </span>
+      <span class="topbar-sep" aria-hidden="true">/</span>
+      <nav class="crumbs" aria-label="面包屑">
+        <ol>
+          <li class="crumb-mid"><span>告警中心</span></li>
+          <li class="crumb-mid"><span>告警规则</span></li>
+          <li><span id="crumb-current" aria-current="page">编辑规则</span></li>
+        </ol>
+      </nav>
+    </div>
+    <div class="user-chip">
+      <span class="avatar" aria-hidden="true">林</span>
+      <span class="user-name">林曳<span class="user-role"> · 运维管理员</span></span>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="container main" tabindex="-1" aria-busy="true">
+
+  <!-- 加载骨架 -->
+  <div id="view-loading" class="view">
+    <div class="page-head" aria-hidden="true">
+      <div class="sk sk-back"></div>
+      <div class="page-head-row">
+        <div class="title-line"><div class="sk sk-h1"></div><div class="sk sk-chip"></div></div>
+        <div class="page-actions"><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div>
+      </div>
+    </div>
+    <div class="loading-status" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>正在加载规则配置…</span>
+    </div>
+    <div class="layout" aria-hidden="true">
+      <div class="form-col">
+        <div class="card skeleton-card">
+          <div class="sk sk-title"></div>
+          <div class="sk sk-label"></div>
+          <div class="sk sk-input"></div>
+          <div class="sk sk-line sk-short"></div>
+        </div>
+        <div class="card skeleton-card">
+          <div class="sk sk-title"></div>
+          <div class="sk sk-label"></div>
+          <div class="sk sk-input"></div>
+          <div class="sk-grid3">
+            <div class="sk-field"><div class="sk sk-label"></div><div class="sk sk-input"></div></div>
+            <div class="sk-field"><div class="sk sk-label"></div><div class="sk sk-input"></div></div>
+            <div class="sk-field"><div class="sk sk-label"></div><div class="sk sk-input"></div></div>
+          </div>
+          <div class="sk-grid3">
+            <div class="sk sk-choice"></div>
+            <div class="sk sk-choice"></div>
+            <div class="sk sk-choice"></div>
+          </div>
+          <div class="sk sk-preview"></div>
+        </div>
+        <div class="card skeleton-card">
+          <div class="sk sk-title"></div>
+          <div class="sk-choices2">
+            <div class="sk sk-choice-sm"></div>
+            <div class="sk sk-choice-sm"></div>
+            <div class="sk sk-choice-sm"></div>
+            <div class="sk sk-choice-sm"></div>
+          </div>
+        </div>
+      </div>
+      <div class="side-col">
+        <div class="card skeleton-card">
+          <div class="sk sk-title"></div>
+          <div class="sk sk-switch"></div>
+          <div class="sk sk-line sk-short"></div>
+          <div class="sk sk-line"></div>
+          <div class="sk sk-line"></div>
+          <div class="sk sk-line sk-short"></div>
+        </div>
+        <div class="card skeleton-card">
+          <div class="sk sk-title"></div>
+          <div class="sk sk-line"></div>
+          <div class="sk sk-btn"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 整页状态 / 边界屏 -->
+  <section id="view-state" class="view state-view" hidden aria-labelledby="state-title">
+    <div class="state-card" id="state-card" data-tone="danger">
+      <div class="state-icon" id="state-icon" aria-hidden="true"></div>
+      <h1 id="state-title" tabindex="-1"></h1>
+      <p class="state-desc" id="state-desc"></p>
+      <div class="state-actions" id="state-actions"></div>
+    </div>
+  </section>
+
+  <!-- 编辑 / 新建表单 -->
+  <div id="view-editor" class="view" hidden>
+    <div class="page-head">
+      <button type="button" class="back-btn" id="btn-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        <span>返回规则列表</span>
+      </button>
+      <div class="page-head-row">
+        <div class="title-meta">
+          <div class="title-line">
+            <h1 id="page-title" tabindex="-1">编辑告警规则</h1>
+            <span class="rule-id" id="rule-id">RULE-7F3A-204</span>
+            <span class="dirty-flag" id="dirty-flag" hidden><span class="dirty-dot" aria-hidden="true"></span>有未保存的修改</span>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-outline" id="btn-test">
+            <span class="spinner" id="test-spinner" aria-hidden="true" hidden></span>
+            <span id="test-label">测试规则</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-save">
+            <span class="spinner" id="save-spinner" aria-hidden="true" hidden></span>
+            <span id="save-label">保存规则</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <form id="rule-form" class="form-col" novalidate aria-busy="false">
+        <div id="form-alerts" class="alerts" hidden>
+          <div class="alert alert-destructive" id="error-summary" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div class="alert-body">
+              <p class="alert-title" id="error-summary-title"></p>
+              <ul class="alert-links" id="error-summary-list"></ul>
+            </div>
+          </div>
+          <div class="alert alert-destructive" id="save-error-alert" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div class="alert-body">
+              <p class="alert-text">保存失败：网络超时，规则未保存。你的修改已保留，可重试。</p>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-retry-save">重试保存</button>
+            </div>
+          </div>
+          <div class="alert alert-success" id="save-success-alert" role="status" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <p class="alert-text">规则已保存，已生效。</p>
+          </div>
+        </div>
+
+        <!-- 基本信息 -->
+        <section class="card" aria-labelledby="card-basic-title">
+          <div class="card-head">
+            <h2 id="card-basic-title">基本信息</h2>
+            <p class="card-desc">名称会显示在规则列表和通知消息中。</p>
+          </div>
+          <div class="stack">
+            <div class="field">
+              <div class="label-row">
+                <label class="field-label" for="rule-name">规则名称 <span class="req-mark" aria-hidden="true">*</span><span class="req-label">必填</span></label>
+              </div>
+              <input class="control" id="rule-name" name="ruleName" type="text" required maxlength="60" autocomplete="off" placeholder="如：支付接口 5xx 错误率过高" aria-describedby="rule-name-help">
+              <p class="helper" id="rule-name-help">2–40 个字符，将显示在通知与规则列表中。</p>
+              <p class="field-error" id="rule-name-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="field-error-text"></span></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 触发条件 -->
+        <section class="card" aria-labelledby="card-trigger-title">
+          <div class="card-head">
+            <h2 id="card-trigger-title">触发条件</h2>
+            <p class="card-desc">定义监控指标达到什么条件时触发告警。</p>
+          </div>
+          <div class="stack">
+            <div class="field">
+              <div class="label-row">
+                <label class="field-label" for="rule-metric">监控指标 <span class="req-mark" aria-hidden="true">*</span><span class="req-label">必填</span></label>
+              </div>
+              <div class="select-wrap">
+                <select class="control" id="rule-metric" name="metric" required aria-describedby="rule-metric-help">
+                  <option value="">请选择监控指标</option>
+                  <option value="http_5xx">HTTP 5xx 错误率</option>
+                  <option value="p95">P95 响应时间</option>
+                  <option value="qps">请求量 QPS</option>
+                  <option value="mq_backlog">消息队列积压</option>
+                  <option value="availability">服务可用性</option>
+                </select>
+              </div>
+              <p class="helper" id="rule-metric-help">选择要监控的指标，阈值单位与范围会随之更新。</p>
+              <p class="field-error" id="rule-metric-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="field-error-text"></span></p>
+            </div>
+
+            <div class="cond-grid">
+              <div class="field">
+                <label class="field-label" for="rule-window">聚合时间窗</label>
+                <div class="select-wrap">
+                  <select class="control" id="rule-window" name="window">
+                    <option value="1m">最近 1 分钟</option>
+                    <option value="5m">最近 5 分钟</option>
+                    <option value="15m">最近 15 分钟</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rule-comparator">比较关系</label>
+                <div class="select-wrap">
+                  <select class="control" id="rule-comparator" name="comparator">
+                    <option value="gt">高于</option>
+                    <option value="lt">低于</option>
+                    <option value="gte">达到</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rule-threshold">阈值 <span class="req-mark" aria-hidden="true">*</span><span class="req-label">必填</span></label>
+                <div class="input-group no-suffix" id="threshold-group">
+                  <input class="control" id="rule-threshold" name="threshold" type="number" inputmode="decimal" step="any" required placeholder="请输入数值" aria-describedby="rule-threshold-help">
+                  <span class="input-suffix" id="threshold-suffix" aria-hidden="true"></span>
+                </div>
+                <p class="helper" id="rule-threshold-help">选择监控指标后显示阈值单位与范围。</p>
+                <p class="field-error" id="rule-threshold-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="field-error-text"></span></p>
+              </div>
+            </div>
+
+            <fieldset class="fieldset" id="severity-fieldset" aria-describedby="severity-help">
+              <legend class="field-label">严重级别 <span class="req-mark" aria-hidden="true">*</span><span class="req-label">必填</span></legend>
+              <div class="choice-grid choice-grid-3">
+                <label class="choice-card choice-radio choice-critical">
+                  <input class="choice-input" type="radio" name="severity" value="critical" id="severity-critical">
+                  <span class="choice-content">
+                    <span class="choice-title"><span class="sev-dot sev-critical" aria-hidden="true"></span>严重</span>
+                    <span class="choice-desc">立即通知并电话升级</span>
+                  </span>
+                  <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span>
+                </label>
+                <label class="choice-card choice-radio choice-warning">
+                  <input class="choice-input" type="radio" name="severity" value="warning" id="severity-warning">
+                  <span class="choice-content">
+                    <span class="choice-title"><span class="sev-dot sev-warning" aria-hidden="true"></span>警告</span>
+                    <span class="choice-desc">通知值班渠道，不升级</span>
+                  </span>
+                  <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span>
+                </label>
+                <label class="choice-card choice-radio choice-info">
+                  <input class="choice-input" type="radio" name="severity" value="info" id="severity-info">
+                  <span class="choice-content">
+                    <span class="choice-title"><span class="sev-dot sev-info" aria-hidden="true"></span>信息</span>
+                    <span class="choice-desc">仅记录到通知流</span>
+                  </span>
+                  <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span>
+                </label>
+              </div>
+              <p class="helper" id="severity-help">选择告警的严重级别，将影响通知方式与升级策略。</p>
+              <p class="field-error" id="severity-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="field-error-text"></span></p>
+            </fieldset>
+
+            <div class="preview-box">
+              <span class="preview-label">条件预览</span>
+              <p class="preview-text" id="condition-preview"></p>
+            </div>
+
+            <div class="test-result" id="test-result" role="status" hidden>
+              <div class="test-result-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <h3 id="test-result-title">测试结果（模拟）</h3>
+              </div>
+              <p class="test-result-body" id="test-result-body"></p>
+              <p class="test-result-note">基于示例数据模拟，未真实查询监控指标或发送通知。</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 通知渠道 -->
+        <section class="card" aria-labelledby="card-channels-title">
+          <div class="card-head">
+            <h2 id="card-channels-title">通知渠道</h2>
+            <p class="card-desc">测试规则只做模拟评估，不会真正发送通知；保存后启用即生效。</p>
+          </div>
+          <fieldset class="fieldset" id="channels-fieldset" aria-describedby="channels-help">
+            <legend class="field-label">通知渠道（可多选） <span class="req-mark" aria-hidden="true">*</span><span class="req-label">至少 1 项</span></legend>
+            <div class="choice-grid choice-grid-2">
+              <label class="choice-card">
+                <input class="choice-input" type="checkbox" name="channels" value="email" id="channel-email">
+                <span class="choice-content"><span class="choice-title">邮件 · 值班邮箱</span></span>
+                <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span>
+              </label>
+              <label class="choice-card">
+                <input class="choice-input" type="checkbox" name="channels" value="wechat" id="channel-wechat">
+                <span class="choice-content"><span class="choice-title">企业微信 · 值班群机器人</span></span>
+                <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span>
+              </label>
+              <label class="choice-card">
+                <input class="choice-input" type="checkbox" name="channels" value="sms" id="channel-sms">
+                <span class="choice-content"><span class="choice-title">短信 · 值班手机</span></span>
+                <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span>
+              </label>
+              <label class="choice-card">
+                <input class="choice-input" type="checkbox" name="channels" value="webhook" id="channel-webhook">
+                <span class="choice-content"><span class="choice-title">Webhook · 值班回调</span></span>
+                <span class="choice-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span>
+              </label>
+            </div>
+            <p class="helper" id="channels-help">告警触发后通过所选渠道通知当班人员。</p>
+            <p class="field-error" id="channels-error" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="field-error-text"></span></p>
+          </fieldset>
+        </section>
+        <!-- 隐式提交代理：不参与 Tab 顺序（tabindex=-1）、对辅助技术隐藏；Enter 在规则名称/阈值输入框触发保存或校验 -->
+        <button type="submit" class="sr-submit" id="form-submit-proxy" tabindex="-1" aria-hidden="true">保存规则</button>
+      </form>
+
+      <aside class="side-col" aria-label="规则状态与危险操作">
+        <section class="card" aria-labelledby="card-status-title">
+          <div class="card-head">
+            <h2 id="card-status-title">规则状态</h2>
+          </div>
+          <div class="switch-row">
+            <label class="switch-label" for="rule-enabled">
+              <input class="switch-input" type="checkbox" id="rule-enabled" name="enabled" role="switch" aria-describedby="enabled-desc">
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>启用此规则</span>
+            </label>
+            <p class="switch-desc" id="enabled-desc">已启用 · 满足条件时立即触发通知</p>
+          </div>
+          <div class="summary">
+            <h3 class="summary-title">当前配置摘要</h3>
+            <dl class="summary-list">
+              <div class="summary-row"><dt>监控指标</dt><dd id="sum-metric">未设置</dd></div>
+              <div class="summary-row"><dt>触发条件</dt><dd id="sum-condition">高于（未设置）</dd></div>
+              <div class="summary-row"><dt>聚合时间窗</dt><dd id="sum-window">最近 5 分钟</dd></div>
+              <div class="summary-row"><dt>严重级别</dt><dd id="sum-severity"></dd></div>
+              <div class="summary-row"><dt>通知渠道</dt><dd id="sum-channels">未选择</dd></div>
+            </dl>
+            <p class="last-saved" id="last-saved">最后保存：尚未保存</p>
+          </div>
+        </section>
+
+        <section class="card card-danger" id="card-danger" aria-labelledby="card-danger-title" hidden>
+          <div class="card-head">
+            <h2 id="card-danger-title">危险操作</h2>
+            <p class="card-desc">删除后该规则将立即停止告警且无法恢复。</p>
+          </div>
+          <button type="button" class="btn btn-danger-outline" id="btn-delete">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+            <span>删除规则</span>
+          </button>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="site-footer">原型演示 · 数据为虚构示例</footer>
+</main>
+
+<!-- 删除确认 -->
+<dialog class="modal" id="dialog-delete" aria-labelledby="dialog-delete-title" aria-describedby="dialog-delete-desc">
+  <div class="dialog-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+  </div>
+  <h2 class="dialog-title" id="dialog-delete-title">确认删除？</h2>
+  <p class="dialog-desc" id="dialog-delete-desc">删除后该规则将立即停止告警，且无法恢复。已启用的通知渠道会立即停止接收。</p>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-ghost" id="btn-delete-cancel">取消</button>
+    <button type="button" class="btn btn-destructive" id="btn-delete-confirm">
+      <span class="spinner" id="delete-spinner" aria-hidden="true" hidden></span>
+      <span id="delete-confirm-label">确认删除</span>
+    </button>
+  </div>
+</dialog>
+
+<!-- 未保存离开确认 -->
+<dialog class="modal" id="dialog-leave" aria-labelledby="dialog-leave-title" aria-describedby="dialog-leave-desc">
+  <div class="dialog-icon warning-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+  </div>
+  <h2 class="dialog-title" id="dialog-leave-title">离开此页？</h2>
+  <p class="dialog-desc" id="dialog-leave-desc">你有未保存的修改，离开后这些修改将丢失。</p>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-ghost" id="btn-leave-stay">继续编辑</button>
+    <button type="button" class="btn btn-destructive" id="btn-leave-confirm">离开此页</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 常量 ---------- */
+  var LOAD_MS = 600;
+  var SAVE_MS = 700;
+  var TEST_MS = 600;
+  var DELETE_MS = 500;
+
+  var METRICS = {
+    http_5xx: {
+      label: 'HTTP 5xx 错误率', unit: '%', min: 0, max: 100, exclusiveMin: true,
+      ph: '如：5',
+      helper: '阈值范围：大于 0 且 ≤ 100（%）',
+      error: '请输入大于 0 且不超过 100 的阈值（单位：%）'
+    },
+    p95: {
+      label: 'P95 响应时间', unit: 'ms', min: 1, max: 60000, exclusiveMin: false,
+      ph: '如：800',
+      helper: '阈值范围：1–60000（ms）',
+      error: '请输入 1–60000 之间的阈值（单位：ms）'
+    },
+    qps: {
+      label: '请求量 QPS', unit: '次/秒', min: 0, max: 1000000, exclusiveMin: true,
+      ph: '如：1000',
+      helper: '阈值范围：大于 0 且 ≤ 1000000（次/秒）',
+      error: '请输入大于 0 且不超过 1000000 的阈值（单位：次/秒）'
+    },
+    mq_backlog: {
+      label: '消息队列积压', unit: '条', min: 0, max: 1000000, exclusiveMin: true,
+      ph: '如：500',
+      helper: '阈值范围：大于 0 且 ≤ 1000000（条）',
+      error: '请输入大于 0 且不超过 1000000 的阈值（单位：条）'
+    },
+    availability: {
+      label: '服务可用性', unit: '%', min: 0, max: 100, exclusiveMin: true,
+      ph: '如：99.9',
+      helper: '阈值范围：大于 0 且 ≤ 100（%）',
+      error: '请输入大于 0 且不超过 100 的阈值（单位：%）'
+    }
+  };
+  var WINDOWS = { '1m': '最近 1 分钟', '5m': '最近 5 分钟', '15m': '最近 15 分钟' };
+  var COMPARATORS = { gt: '高于', lt: '低于', gte: '达到' };
+  var SEVERITIES = {
+    critical: { label: '严重', cls: 'critical' },
+    warning: { label: '警告', cls: 'warning' },
+    info: { label: '信息', cls: 'info' }
+  };
+  var CHANNELS = [
+    { id: 'email', label: '邮件 · 值班邮箱' },
+    { id: 'wechat', label: '企业微信 · 值班群机器人' },
+    { id: 'sms', label: '短信 · 值班手机' },
+    { id: 'webhook', label: 'Webhook · 值班回调' }
+  ];
+  var FIELD_ORDER = ['name', 'metric', 'threshold', 'severity', 'channels'];
+  var FIELD_META = {
+    name: { label: '规则名称', errorId: 'rule-name-error', focusId: 'rule-name' },
+    metric: { label: '监控指标', errorId: 'rule-metric-error', focusId: 'rule-metric' },
+    threshold: { label: '阈值', errorId: 'rule-threshold-error', focusId: 'rule-threshold' },
+    severity: { label: '严重级别', errorId: 'severity-error', focusId: 'severity-critical' },
+    channels: { label: '通知渠道', errorId: 'channels-error', focusId: 'channel-email' }
+  };
+
+  var EDIT_DATA = {
+    name: '支付接口 5xx 错误率过高', metric: 'http_5xx', window: '5m', comparator: 'gt',
+    threshold: '5', severity: 'critical', channels: ['email', 'wechat'], enabled: true
+  };
+  var NEW_DATA = {
+    name: '', metric: '', window: '5m', comparator: 'gt',
+    threshold: '', severity: 'warning', channels: [], enabled: true
+  };
+
+  var ICONS = {
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+    arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>'
+  };
+
+  /* ---------- 状态 ---------- */
+  var state = {
+    loadedScene: 'edit',
+    view: 'loading',        // loading | editor | state
+    stateKind: null,        // load-fail | permission | empty | boundary-returned | boundary-deleted
+    mode: 'edit',           // edit | new
+    ruleId: null,
+    lastSaved: null,
+    baseline: null,
+    dirty: false,
+    busy: null,             // null | 'saving' | 'testing'
+    errors: {},
+    summaryMode: null,      // null | 'save' | 'test'
+    saveSuccess: false,
+    saveFailed: false,
+    testResult: null,       // { key, text }
+    deletedName: '',
+    pendingDeleteName: '',
+    opSeq: 0
+  };
+
+  /* ---------- DOM 引用 ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    demoScene: $('demo-scene'),
+    demoSave: $('demo-save'),
+    demoReset: $('demo-reset'),
+    crumbCurrent: $('crumb-current'),
+    main: $('main-content'),
+    footer: document.querySelector('.site-footer'),
+    viewLoading: $('view-loading'),
+    viewState: $('view-state'),
+    viewEditor: $('view-editor'),
+    stateCard: $('state-card'),
+    stateIcon: $('state-icon'),
+    stateTitle: $('state-title'),
+    stateDesc: $('state-desc'),
+    stateActions: $('state-actions'),
+    btnBack: $('btn-back'),
+    pageTitle: $('page-title'),
+    ruleId: $('rule-id'),
+    dirtyFlag: $('dirty-flag'),
+    btnTest: $('btn-test'),
+    testSpinner: $('test-spinner'),
+    testLabel: $('test-label'),
+    btnSave: $('btn-save'),
+    saveSpinner: $('save-spinner'),
+    saveLabel: $('save-label'),
+    form: $('rule-form'),
+    formAlerts: $('form-alerts'),
+    errorSummary: $('error-summary'),
+    errorSummaryTitle: $('error-summary-title'),
+    errorSummaryList: $('error-summary-list'),
+    saveErrorAlert: $('save-error-alert'),
+    btnRetrySave: $('btn-retry-save'),
+    saveSuccessAlert: $('save-success-alert'),
+    name: $('rule-name'),
+    nameHelp: $('rule-name-help'),
+    nameError: $('rule-name-error'),
+    metric: $('rule-metric'),
+    metricHelp: $('rule-metric-help'),
+    metricError: $('rule-metric-error'),
+    window: $('rule-window'),
+    comparator: $('rule-comparator'),
+    threshold: $('rule-threshold'),
+    thresholdGroup: $('threshold-group'),
+    thresholdSuffix: $('threshold-suffix'),
+    thresholdHelp: $('rule-threshold-help'),
+    thresholdError: $('rule-threshold-error'),
+    severityFieldset: $('severity-fieldset'),
+    severityRadios: Array.prototype.slice.call(document.querySelectorAll('input[name="severity"]')),
+    severityError: $('severity-error'),
+    preview: $('condition-preview'),
+    testResult: $('test-result'),
+    testResultBody: $('test-result-body'),
+    channelsFieldset: $('channels-fieldset'),
+    channelBoxes: Array.prototype.slice.call(document.querySelectorAll('input[name="channels"]')),
+    channelsHelp: $('channels-help'),
+    channelsError: $('channels-error'),
+    enabled: $('rule-enabled'),
+    enabledDesc: $('enabled-desc'),
+    sumMetric: $('sum-metric'),
+    sumCondition: $('sum-condition'),
+    sumWindow: $('sum-window'),
+    sumSeverity: $('sum-severity'),
+    sumChannels: $('sum-channels'),
+    lastSaved: $('last-saved'),
+    cardDanger: $('card-danger'),
+    btnDelete: $('btn-delete'),
+    dialogDelete: $('dialog-delete'),
+    dialogDeleteTitle: $('dialog-delete-title'),
+    btnDeleteCancel: $('btn-delete-cancel'),
+    btnDeleteConfirm: $('btn-delete-confirm'),
+    deleteSpinner: $('delete-spinner'),
+    deleteConfirmLabel: $('delete-confirm-label'),
+    dialogLeave: $('dialog-leave'),
+    btnLeaveStay: $('btn-leave-stay'),
+    btnLeaveConfirm: $('btn-leave-confirm')
+  };
+
+  /* ---------- 小工具 ---------- */
+  function hasError(field) { return Object.prototype.hasOwnProperty.call(state.errors, field); }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function scrollTop() { window.scrollTo(0, 0); }
+  function focusElement(el) {
+    if (!el) return;
+    scrollTop();
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }
+  function formatValue(raw, metricKey) {
+    var m = METRICS[metricKey];
+    if (!m) return raw;
+    if (m.unit === '%') return raw + '%';
+    return raw + ' ' + m.unit;
+  }
+  function isNumericRaw(raw) {
+    return raw !== '' && Number.isFinite(Number(raw));
+  }
+
+  /* ---------- 表单快照 ---------- */
+  function snapshotFromForm() {
+    var sev = document.querySelector('input[name="severity"]:checked');
+    return {
+      name: els.name.value,
+      metric: els.metric.value,
+      window: els.window.value,
+      comparator: els.comparator.value,
+      threshold: els.threshold.value,
+      severity: sev ? sev.value : '',
+      channels: els.channelBoxes.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
+      enabled: els.enabled.checked
+    };
+  }
+  function populateForm(data) {
+    els.name.value = data.name;
+    els.metric.value = data.metric;
+    els.window.value = data.window;
+    els.comparator.value = data.comparator;
+    els.threshold.value = data.threshold;
+    els.severityRadios.forEach(function (r) { r.checked = (r.value === data.severity); });
+    els.channelBoxes.forEach(function (c) { c.checked = data.channels.indexOf(c.value) !== -1; });
+    els.enabled.checked = !!data.enabled;
+    els.enabled.setAttribute('aria-checked', String(!!data.enabled));
+  }
+  function testKey(s) {
+    return JSON.stringify([s.metric, s.window, s.comparator, s.threshold, s.severity, s.channels]);
+  }
+
+  /* ---------- 校验 ---------- */
+  function validateName() {
+    var v = els.name.value.trim();
+    if (!v) return '请输入规则名称。';
+    if (v.length < 2 || v.length > 40) return '规则名称需为 2–40 个字符。';
+    return '';
+  }
+  function validateMetric() {
+    return els.metric.value ? '' : '请选择监控指标。';
+  }
+  function validateThreshold() {
+    var input = els.threshold;
+    var raw = input.value.trim();
+    if (raw === '') {
+      return input.validity && input.validity.badInput ? '阈值必须是数字。' : '请输入阈值。';
+    }
+    var n = Number(raw);
+    if (!isFinite(n) || isNaN(n)) return '阈值必须是数字。';
+    var m = METRICS[els.metric.value];
+    if (!m) {
+      return n > 0 ? '' : '请输入大于 0 的阈值。';
+    }
+    if (m.exclusiveMin ? n <= m.min : n < m.min) return m.error;
+    if (n > m.max) return m.error;
+    return '';
+  }
+  function validateSeverity() {
+    return document.querySelector('input[name="severity"]:checked') ? '' : '请选择严重级别。';
+  }
+  function validateChannels() {
+    return els.channelBoxes.some(function (c) { return c.checked; }) ? '' : '请至少选择一个通知渠道。';
+  }
+  function validateAll() {
+    var out = {};
+    var checks = {
+      name: validateName,
+      metric: validateMetric,
+      threshold: validateThreshold,
+      severity: validateSeverity,
+      channels: validateChannels
+    };
+    FIELD_ORDER.forEach(function (f) {
+      var msg = checks[f]();
+      if (msg) out[f] = msg;
+    });
+    return out;
+  }
+  function setFieldError(field, msg) {
+    if (msg) state.errors[field] = msg;
+    else delete state.errors[field];
+  }
+
+  /* ---------- 错误 UI ---------- */
+  function setAttrs(el, base, errorId, hasErr) {
+    if (hasErr) {
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', base ? (base + ' ' + errorId) : errorId);
+    } else {
+      el.removeAttribute('aria-invalid');
+      if (base) el.setAttribute('aria-describedby', base);
+      else el.removeAttribute('aria-describedby');
+    }
+  }
+  function updateErrorUI() {
+    FIELD_ORDER.forEach(function (field) {
+      var msg = state.errors[field] || '';
+      var meta = FIELD_META[field];
+      var errEl = $(meta.errorId);
+      if (!errEl) return;
+      var txt = errEl.querySelector('.field-error-text');
+      if (txt) txt.textContent = msg;
+      errEl.hidden = !msg;
+    });
+    setAttrs(els.name, 'rule-name-help', 'rule-name-error', !!state.errors.name);
+    setAttrs(els.metric, 'rule-metric-help', 'rule-metric-error', !!state.errors.metric);
+    setAttrs(els.threshold, 'rule-threshold-help', 'rule-threshold-error', !!state.errors.threshold);
+
+    var sevErr = !!state.errors.severity;
+    setAttrs(els.severityFieldset, 'severity-help', 'severity-error', sevErr);
+    els.severityRadios.forEach(function (r) { setAttrs(r, 'severity-help', 'severity-error', sevErr); });
+
+    var chErr = !!state.errors.channels;
+    setAttrs(els.channelsFieldset, 'channels-help', 'channels-error', chErr);
+    els.channelBoxes.forEach(function (c) { setAttrs(c, 'channels-help', 'channels-error', chErr); });
+  }
+  function renderAlerts() {
+    var errFields = FIELD_ORDER.filter(function (f) { return hasError(f); });
+    if (!errFields.length) state.summaryMode = null;
+    var showSummary = errFields.length > 0 && !!state.summaryMode;
+    if (showSummary) {
+      var verb = state.summaryMode === 'test' ? '测试' : '保存';
+      els.errorSummaryTitle.textContent = '请先修正以下 ' + errFields.length + ' 项后再' + verb + '：';
+      var sig = errFields.join(',');
+      if (els.errorSummaryList.dataset.sig !== sig) {
+        els.errorSummaryList.dataset.sig = sig;
+        els.errorSummaryList.innerHTML = errFields.map(function (f) {
+          var meta = FIELD_META[f];
+          return '<li><a href="#' + meta.focusId + '" class="error-link" data-field="' + f + '">' + meta.label + '</a></li>';
+        }).join('');
+      }
+      els.errorSummary.hidden = false;
+    } else {
+      els.errorSummary.hidden = true;
+      els.errorSummaryList.dataset.sig = '';
+    }
+    els.saveErrorAlert.hidden = !state.saveFailed;
+    els.saveSuccessAlert.hidden = !state.saveSuccess;
+    els.formAlerts.hidden = !(showSummary || state.saveFailed || state.saveSuccess);
+  }
+  function focusField(field) {
+    var el = null;
+    if (field === 'name') el = els.name;
+    else if (field === 'metric') el = els.metric;
+    else if (field === 'threshold') el = els.threshold;
+    else if (field === 'severity') el = document.querySelector('input[name="severity"]:checked') || $('severity-critical');
+    else if (field === 'channels') el = $('channel-email');
+    if (el) {
+      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+      var target = el;
+      if (field === 'channels' || field === 'severity') target = el.closest('label') || el;
+      if (target && target.scrollIntoView) target.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
+  }
+  function focusFirstError() {
+    var first = FIELD_ORDER.filter(function (f) { return hasError(f); })[0];
+    if (first) focusField(first);
+  }
+
+  /* ---------- 动态 UI ---------- */
+  function updateMetricUI() {
+    var m = METRICS[els.metric.value];
+    if (m) {
+      els.thresholdGroup.classList.remove('no-suffix');
+      els.thresholdSuffix.textContent = m.unit;
+      els.threshold.placeholder = m.ph;
+      els.thresholdHelp.textContent = m.helper;
+    } else {
+      els.thresholdGroup.classList.add('no-suffix');
+      els.thresholdSuffix.textContent = '';
+      els.threshold.placeholder = '请输入数值';
+      els.thresholdHelp.textContent = '选择监控指标后显示阈值单位与范围。';
+    }
+  }
+  function buildPreview(s) {
+    var m = METRICS[s.metric];
+    var metricPart = m ? '「' + m.label + '」' : '（未完整设置）';
+    var win = WINDOWS[s.window];
+    var comp = COMPARATORS[s.comparator];
+    var raw = s.threshold.trim();
+    var thrDisplay = isNumericRaw(raw) ? formatValue(raw, s.metric) : '';
+    var clause = thrDisplay ? (comp + ' ' + thrDisplay + ' 时') : (comp + '（未完整设置）时');
+    var sev = SEVERITIES[s.severity] ? SEVERITIES[s.severity].label : '（未完整设置）';
+    return '当' + metricPart + '在' + win + '内' + clause + '触发「' + sev + '」告警。';
+  }
+  function buildTestSentence(s) {
+    var m = METRICS[s.metric];
+    var sev = SEVERITIES[s.severity].label;
+    var win = WINDOWS[s.window];
+    var comp = COMPARATORS[s.comparator];
+    var val = formatValue(s.threshold.trim(), s.metric);
+    var labels = s.channels.map(function (id) {
+      var c = CHANNELS.filter(function (x) { return x.id === id; })[0];
+      return c ? c.label : id;
+    });
+    return '按当前配置，' + win + '内「' + m.label + '」' + comp + ' ' + val + ' 时将触发「' + sev + '」告警，并通过 ' + labels.length + ' 个渠道通知：' + labels.join('、') + '。';
+  }
+  function updateSummary(s) {
+    var m = METRICS[s.metric];
+    els.sumMetric.textContent = m ? m.label : '未设置';
+    var comp = COMPARATORS[s.comparator];
+    var raw = s.threshold.trim();
+    var thrDisplay = isNumericRaw(raw) ? formatValue(raw, s.metric) : '';
+    els.sumCondition.textContent = thrDisplay ? (comp + ' ' + thrDisplay) : (comp + '（未设置）');
+    els.sumWindow.textContent = WINDOWS[s.window];
+    var sev = SEVERITIES[s.severity];
+    els.sumSeverity.innerHTML = sev
+      ? '<span class="badge badge-' + sev.cls + '"><span class="badge-dot" aria-hidden="true"></span>' + sev.label + '</span>'
+      : '未选择';
+    var labels = s.channels.map(function (id) {
+      var c = CHANNELS.filter(function (x) { return x.id === id; })[0];
+      return c ? c.label : id;
+    });
+    if (labels.length) {
+      els.sumChannels.innerHTML = '<span>' + labels.length + ' 个</span><span class="sum-names">' + escapeHtml(labels.join('、')) + '</span>';
+    } else {
+      els.sumChannels.textContent = '未选择';
+    }
+  }
+  function renderTestResult() {
+    if (!state.testResult) {
+      els.testResult.hidden = true;
+      els.testResultBody.textContent = '';
+      return;
+    }
+    els.testResultBody.textContent = state.testResult.text;
+    els.testResult.hidden = false;
+  }
+  function updateDynamicUI() {
+    updateMetricUI();
+    var s = snapshotFromForm();
+    state.dirty = JSON.stringify(s) !== JSON.stringify(state.baseline);
+    els.dirtyFlag.hidden = !state.dirty;
+    els.ruleId.textContent = state.ruleId || '尚未保存';
+    els.lastSaved.textContent = '最后保存：' + (state.lastSaved || '尚未保存');
+    els.cardDanger.hidden = !state.ruleId;
+    els.preview.textContent = buildPreview(s);
+    updateSummary(s);
+    els.enabledDesc.textContent = s.enabled
+      ? '已启用 · 满足条件时立即触发通知'
+      : '已停用 · 配置保留，但不会触发通知';
+    els.enabled.setAttribute('aria-checked', String(s.enabled));
+    if (state.testResult && testKey(s) !== state.testResult.key) {
+      state.testResult = null;
+    }
+    renderTestResult();
+  }
+
+  /* ---------- 忙碌态 ---------- */
+  function formControlEls() {
+    return [els.name, els.metric, els.window, els.comparator, els.threshold, els.enabled]
+      .concat(els.severityRadios, els.channelBoxes);
+  }
+  function setBusy(kind) {
+    state.busy = kind || null;
+    var busy = !!kind;
+    [els.btnSave, els.btnTest, els.btnDelete, els.btnBack].forEach(function (b) { b.disabled = busy; });
+    formControlEls().forEach(function (c) { c.disabled = busy; });
+    els.form.setAttribute('aria-busy', (kind === 'saving' || kind === 'testing') ? 'true' : 'false');
+    var saving = kind === 'saving';
+    els.saveSpinner.hidden = !saving;
+    els.saveLabel.textContent = saving ? '保存中…' : '保存规则';
+    if (saving) els.btnSave.setAttribute('aria-busy', 'true'); else els.btnSave.removeAttribute('aria-busy');
+    var testing = kind === 'testing';
+    els.testSpinner.hidden = !testing;
+    els.testLabel.textContent = testing ? '测试中…' : '测试规则';
+    if (testing) els.btnTest.setAttribute('aria-busy', 'true'); else els.btnTest.removeAttribute('aria-busy');
+  }
+
+  /* ---------- 场景渲染 ---------- */
+  function updateCrumb() {
+    var cur;
+    if (state.view === 'loading') {
+      if (state.loadedScene === 'new') cur = '新建规则';
+      else if (state.loadedScene === 'empty') cur = '告警规则';
+      else cur = '编辑规则';
+    } else if (state.view === 'editor') {
+      cur = state.mode === 'new' ? '新建规则' : '编辑规则';
+    } else {
+      cur = (state.stateKind === 'load-fail' || state.stateKind === 'permission') ? '编辑规则' : '告警规则';
+    }
+    els.crumbCurrent.textContent = cur;
+  }
+  function renderView() {
+    var loading = state.view === 'loading';
+    els.viewLoading.hidden = !loading;
+    els.viewState.hidden = state.view !== 'state';
+    els.viewEditor.hidden = state.view !== 'editor';
+    if (loading) els.main.setAttribute('aria-busy', 'true');
+    else els.main.removeAttribute('aria-busy');
+    if (state.view === 'state') renderStateScreen();
+    updateCrumb();
+  }
+  function renderStateScreen() {
+    var cfg = STATES[state.stateKind];
+    els.stateCard.dataset.tone = cfg.tone || 'neutral';
+    els.stateIcon.innerHTML = cfg.icon;
+    els.stateTitle.textContent = cfg.title;
+    els.stateDesc.textContent = typeof cfg.desc === 'function' ? cfg.desc() : cfg.desc;
+    els.stateActions.innerHTML = '';
+    cfg.actions.forEach(function (a) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.id = a.id;
+      b.className = 'btn btn-' + a.variant;
+      b.textContent = a.label;
+      b.addEventListener('click', a.handler);
+      els.stateActions.appendChild(b);
+    });
+    document.title = cfg.title + ' · 北辰云告警中心';
+  }
+  var STATES = {
+    'load-fail': {
+      tone: 'danger', icon: ICONS.alert, title: '规则加载失败',
+      desc: '无法获取规则配置，请检查网络后重试。错误码：RULE_FETCH_FAILED',
+      actions: [
+        { id: 'btn-state-retry', label: '重试', variant: 'primary', handler: function () {
+          els.demoScene.value = 'edit'; els.demoSave.value = 'success'; startLoad('edit');
+        } },
+        { id: 'btn-state-back', label: '返回规则列表', variant: 'ghost', handler: function () {
+          state.deletedName = ''; showStateScreen('boundary-returned');
+        } }
+      ]
+    },
+    'permission': {
+      tone: 'warning', icon: ICONS.lock, title: '没有编辑告警规则的权限',
+      desc: '你当前的角色是「只读观察者（demo）」。请联系工作区管理员授予「告警规则管理」权限后再编辑或测试规则。',
+      actions: [
+        { id: 'btn-state-back', label: '返回规则列表', variant: 'outline', handler: function () {
+          state.deletedName = ''; showStateScreen('boundary-returned');
+        } }
+      ]
+    },
+    'empty': {
+      tone: 'neutral', icon: ICONS.inbox, title: '还没有告警规则',
+      desc: '创建第一条规则，让异常在影响用户之前通知到值班的人。',
+      actions: [
+        { id: 'btn-state-new', label: '新建告警规则', variant: 'primary', handler: function () {
+          els.demoScene.value = 'new'; els.demoSave.value = 'success'; loadEditor('new');
+        } }
+      ]
+    },
+    'boundary-returned': {
+      tone: 'neutral', icon: ICONS.arrowLeft, title: '已返回规则列表',
+      desc: '未保存的修改已丢弃。原型演示：规则列表页不在本次范围内。',
+      actions: [
+        { id: 'btn-state-reenter', label: '重新进入编辑页', variant: 'primary', handler: function () {
+          els.demoScene.value = 'edit'; els.demoSave.value = 'success'; startLoad('edit');
+        } }
+      ]
+    },
+    'boundary-deleted': {
+      tone: 'neutral', icon: ICONS.trash, title: '规则已删除',
+      desc: function () { return '「' + (state.deletedName || '未命名规则') + '」已删除，相关告警与通知已停止。'; },
+      actions: [
+        { id: 'btn-state-reenter', label: '重新进入编辑页', variant: 'primary', handler: function () {
+          els.demoScene.value = 'edit'; els.demoSave.value = 'success'; startLoad('edit');
+        } }
+      ]
+    }
+  };
+
+  function showStateScreen(kind) {
+    state.opSeq++;
+    state.view = 'state';
+    state.stateKind = kind;
+    state.busy = null;
+    state.dirty = false;
+    state.errors = {};
+    state.summaryMode = null;
+    state.saveSuccess = false;
+    state.saveFailed = false;
+    state.testResult = null;
+    closeAllDialogs(true);
+    setBusy(null);
+    renderView();
+    focusElement(els.stateTitle);
+  }
+
+  function startLoad(targetScene) {
+    state.opSeq++;
+    closeAllDialogs(true);
+    setBusy(null);
+    state.loadedScene = targetScene;
+    state.view = 'loading';
+    state.stateKind = null;
+    state.busy = null;
+    state.dirty = false;
+    state.errors = {};
+    state.summaryMode = null;
+    state.saveSuccess = false;
+    state.saveFailed = false;
+    state.testResult = null;
+    state.ruleId = null;
+    state.lastSaved = null;
+    state.deletedName = '';
+    renderView();
+    var seq = state.opSeq;
+    window.setTimeout(function () {
+      if (seq !== state.opSeq) return;
+      if (targetScene === 'load-fail') { showStateScreen('load-fail'); return; }
+      if (targetScene === 'permission') { showStateScreen('permission'); return; }
+      if (targetScene === 'empty') { showStateScreen('empty'); return; }
+      loadEditor(targetScene === 'new' ? 'new' : 'edit');
+    }, LOAD_MS);
+  }
+
+  function loadEditor(mode) {
+    state.opSeq++;
+    state.view = 'editor';
+    state.stateKind = null;
+    state.mode = mode;
+    state.busy = null;
+    state.errors = {};
+    state.summaryMode = null;
+    state.saveSuccess = false;
+    state.saveFailed = false;
+    state.testResult = null;
+    state.deletedName = '';
+    state.pendingDeleteName = '';
+    if (mode === 'edit') {
+      populateForm(EDIT_DATA);
+      state.ruleId = 'RULE-7F3A-204';
+      state.lastSaved = '2026-12-23 10:42 · 林曳';
+      els.pageTitle.textContent = '编辑告警规则';
+    } else {
+      populateForm(NEW_DATA);
+      state.ruleId = null;
+      state.lastSaved = null;
+      els.pageTitle.textContent = '新建告警规则';
+    }
+    state.baseline = snapshotFromForm();
+    state.dirty = false;
+    document.title = els.pageTitle.textContent + ' · 北辰云告警中心';
+    setBusy(null);
+    updateDynamicUI();
+    updateErrorUI();
+    renderAlerts();
+    renderTestResult();
+    renderView();
+    focusElement(els.pageTitle);
+  }
+
+  /* ---------- 保存 / 测试 ---------- */
+  function handleSave() {
+    if (state.busy || state.view !== 'editor') return;
+    var errs = validateAll();
+    state.errors = errs;
+    state.summaryMode = 'save';
+    if (Object.keys(errs).length) {
+      state.saveFailed = false;
+      state.saveSuccess = false;
+      updateErrorUI();
+      renderAlerts();
+      renderTestResult();
+      focusFirstError();
+      return;
+    }
+    state.summaryMode = null;
+    state.saveFailed = false;
+    state.saveSuccess = false;
+    updateErrorUI();
+    renderAlerts();
+
+    var shouldFail = els.demoSave.value === 'fail';
+    els.demoSave.value = 'success';
+    var seq = ++state.opSeq;
+    setBusy('saving');
+    window.setTimeout(function () {
+      if (seq !== state.opSeq || state.view !== 'editor') return;
+      setBusy(null);
+      if (shouldFail) {
+        state.saveFailed = true;
+        state.dirty = JSON.stringify(snapshotFromForm()) !== JSON.stringify(state.baseline);
+        renderAlerts();
+        updateDynamicUI();
+        var retry = $('btn-retry-save');
+        if (retry) retry.focus();
+        return;
+      }
+      els.name.value = els.name.value.trim();
+      state.baseline = snapshotFromForm();
+      state.lastSaved = '刚刚 · 林曳';
+      if (!state.ruleId) state.ruleId = 'RULE-7F3A-204';
+      state.dirty = false;
+      state.saveSuccess = true;
+      state.saveFailed = false;
+      updateDynamicUI();
+      renderAlerts();
+      updateErrorUI();
+      els.btnSave.focus();
+    }, SAVE_MS);
+  }
+
+  function handleTest() {
+    if (state.busy || state.view !== 'editor') return;
+    /* 收起旧的保存失败提示，避免失败的红色 Alert 与测试结果同屏 */
+    state.saveFailed = false;
+    var errs = validateAll();
+    state.errors = errs;
+    state.summaryMode = 'test';
+    if (Object.keys(errs).length) {
+      updateErrorUI();
+      renderAlerts();
+      focusFirstError();
+      return;
+    }
+    state.summaryMode = null;
+    updateErrorUI();
+    renderAlerts();
+    state.testResult = null;
+    renderTestResult();
+    var seq = ++state.opSeq;
+    setBusy('testing');
+    window.setTimeout(function () {
+      if (seq !== state.opSeq || state.view !== 'editor') return;
+      setBusy(null);
+      var snap = snapshotFromForm();
+      state.testResult = { key: testKey(snap), text: buildTestSentence(snap) };
+      renderTestResult();
+      els.btnTest.focus();
+    }, TEST_MS);
+  }
+
+  /* ---------- 表单变更 ---------- */
+  function onFormMutation(e) {
+    if (state.busy || state.view !== 'editor') return;
+    var t = e.target;
+    if (state.saveSuccess) state.saveSuccess = false;
+
+    if (t.id === 'rule-name' && hasError('name')) setFieldError('name', validateName());
+    if (t.id === 'rule-metric') {
+      if (hasError('metric')) setFieldError('metric', validateMetric());
+      var raw = els.threshold.value.trim();
+      if (raw !== '') {
+        var msg = validateThreshold();
+        if (msg) setFieldError('threshold', msg);
+        else if (hasError('threshold')) setFieldError('threshold', '');
+      } else if (hasError('threshold')) {
+        setFieldError('threshold', validateThreshold());
+      }
+    }
+    if (t.id === 'rule-threshold' && hasError('threshold')) setFieldError('threshold', validateThreshold());
+    if (t.name === 'severity' && hasError('severity')) setFieldError('severity', validateSeverity());
+    if (t.name === 'channels' && hasError('channels')) setFieldError('channels', validateChannels());
+
+    updateErrorUI();
+    updateDynamicUI();
+    renderAlerts();
+  }
+
+  /* ---------- 弹层通用 ---------- */
+  var dialogReturnFocus = null;
+  var dialogBusy = false;
+  var skipDialogRestore = false;
+
+  function openModal(dialog, trigger, initialFocus) {
+    dialogReturnFocus = trigger || null;
+    skipDialogRestore = false;
+    dialogBusy = false;
+    if (!dialog.open) dialog.showModal();
+    if (initialFocus && typeof initialFocus.focus === 'function') initialFocus.focus();
+  }
+  function closeModal(dialog) {
+    if (dialogBusy) return;
+    if (dialog.open) dialog.close();
+  }
+  function closeAllDialogs(skipRestore) {
+    [els.dialogDelete, els.dialogLeave].forEach(function (d) {
+      if (d.open) {
+        if (skipRestore) skipDialogRestore = true;
+        d.close();
+      }
+    });
+    dialogBusy = false;
+    resetDeleteDialogUI();
+  }
+  function focusablesIn(dialog) {
+    var nodes = dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    return Array.prototype.filter.call(nodes, function (el) {
+      return !el.disabled && el.getClientRects().length > 0;
+    });
+  }
+  function wireDialog(dialog, onClosed) {
+    dialog.addEventListener('cancel', function (e) {
+      e.preventDefault();
+      if (dialogBusy) return;
+      dialog.close();
+    });
+    dialog.addEventListener('close', function () {
+      var ret = dialogReturnFocus;
+      var skip = skipDialogRestore;
+      dialogReturnFocus = null;
+      skipDialogRestore = false;
+      dialogBusy = false;
+      if (dialog === els.dialogDelete) resetDeleteDialogUI();
+      if (typeof onClosed === 'function') onClosed();
+      if (!skip && ret && document.contains(ret) && !ret.disabled) ret.focus();
+    });
+    dialog.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var list = focusablesIn(dialog);
+      if (!list.length) { e.preventDefault(); return; }
+      var first = list[0];
+      var last = list[list.length - 1];
+      var active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); }
+      } else {
+        if (active === last || !dialog.contains(active)) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
+  function resetDeleteDialogUI() {
+    dialogBusy = false;
+    els.btnDeleteConfirm.disabled = false;
+    els.btnDeleteCancel.disabled = false;
+    els.btnDeleteConfirm.removeAttribute('aria-busy');
+    els.deleteSpinner.hidden = true;
+    els.deleteConfirmLabel.textContent = '确认删除';
+  }
+  function openDeleteDialog() {
+    if (state.busy || !state.ruleId || state.view !== 'editor') return;
+    var name = els.name.value.trim() || '未命名规则';
+    state.pendingDeleteName = name;
+    els.dialogDeleteTitle.textContent = '确认删除「' + name + '」？';
+    resetDeleteDialogUI();
+    openModal(els.dialogDelete, els.btnDelete, els.btnDeleteCancel);
+  }
+
+  function handleBack() {
+    if (state.busy || state.view !== 'editor') return;
+    if (state.dirty) {
+      state.deletedName = '';
+      openModal(els.dialogLeave, els.btnBack, els.btnLeaveStay);
+    } else {
+      state.deletedName = '';
+      showStateScreen('boundary-returned');
+    }
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bindEvents() {
+    els.demoScene.addEventListener('change', function () {
+      els.demoSave.value = 'success';
+      startLoad(els.demoScene.value);
+    });
+    els.demoReset.addEventListener('click', function () {
+      els.demoScene.value = 'edit';
+      els.demoSave.value = 'success';
+      startLoad('edit');
+    });
+
+    els.btnBack.addEventListener('click', handleBack);
+    els.btnSave.addEventListener('click', handleSave);
+    els.btnTest.addEventListener('click', handleTest);
+    els.btnDelete.addEventListener('click', openDeleteDialog);
+    els.btnRetrySave.addEventListener('click', handleSave);
+
+    /* 表单 Enter：IME 组合输入中不提交；提交/忙碌防重入由 handleSave 的 state.busy 守卫与禁用控件共同保证 */
+    var composing = false;
+    els.form.addEventListener('compositionstart', function () { composing = true; });
+    els.form.addEventListener('compositionend', function () { composing = false; });
+    els.form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (composing) return;
+      handleSave();
+    });
+    els.form.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var t = e.target;
+      if (!t || !t.matches) return;
+      /* R1：复选框/单选框/下拉上按 Enter 阻止浏览器隐式提交（不保存、不校验、不改选中态）；
+         Space 切换 checkbox、方向键切换 radio/select、按钮自身 Enter/Space 点击均保持原生行为 */
+      if (t.matches('input[type="checkbox"], input[type="radio"], select')) {
+        e.preventDefault();
+        return;
+      }
+      if (!t.matches('input[type="text"], input[type="number"]')) return;
+      if (e.isComposing || composing || e.keyCode === 229) return;
+      if (state.view !== 'editor') return;
+      e.preventDefault();
+      /* 统一走 form submit 事件（与隐藏提交代理同一条路径），由 submit 监听调用 handleSave */
+      if (typeof els.form.requestSubmit === 'function') {
+        els.form.requestSubmit(document.getElementById('form-submit-proxy'));
+      } else {
+        handleSave();
+      }
+    });
+    els.form.addEventListener('input', function (e) {
+      if (e.target.matches('input[type="text"], input[type="number"]')) onFormMutation(e);
+    });
+    els.form.addEventListener('change', function (e) {
+      if (!e.target.matches('input[type="text"], input[type="number"]')) onFormMutation(e);
+    });
+    /* 启用开关位于表单外的右栏，单独监听 */
+    els.enabled.addEventListener('change', onFormMutation);
+    els.errorSummaryList.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('.error-link') : null;
+      if (!a) return;
+      e.preventDefault();
+      focusField(a.dataset.field);
+    });
+
+    wireDialog(els.dialogDelete);
+    wireDialog(els.dialogLeave);
+
+    els.btnDeleteCancel.addEventListener('click', function () {
+      closeModal(els.dialogDelete);
+    });
+    els.btnDeleteConfirm.addEventListener('click', function () {
+      if (dialogBusy) return;
+      dialogBusy = true;
+      els.btnDeleteConfirm.disabled = true;
+      els.btnDeleteCancel.disabled = true;
+      els.btnDeleteConfirm.setAttribute('aria-busy', 'true');
+      els.deleteSpinner.hidden = false;
+      els.deleteConfirmLabel.textContent = '删除中…';
+      var seq = ++state.opSeq;
+      window.setTimeout(function () {
+        if (seq !== state.opSeq) return;
+        dialogBusy = false;
+        resetDeleteDialogUI();
+        skipDialogRestore = true;
+        els.dialogDelete.close();
+        if (state.view === 'editor') {
+          state.deletedName = state.pendingDeleteName;
+          showStateScreen('boundary-deleted');
+        }
+      }, DELETE_MS);
+    });
+
+    els.btnLeaveStay.addEventListener('click', function () {
+      closeModal(els.dialogLeave);
+    });
+    els.btnLeaveConfirm.addEventListener('click', function () {
+      if (dialogBusy) return;
+      skipDialogRestore = true;
+      els.dialogLeave.close();
+      if (state.view === 'editor') {
+        state.deletedName = '';
+        showStateScreen('boundary-returned');
+      }
+    });
+
+    window.addEventListener('beforeunload', function (e) {
+      if (state.view === 'editor' && state.dirty) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+  }
+
+  /* ---------- 启动 ---------- */
+  bindEvents();
+  els.demoScene.value = 'edit';
+  els.demoSave.value = 'success';
+  startLoad('edit');
+})();
+</script>
+</body>
+</html>

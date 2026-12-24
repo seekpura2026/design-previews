@@ -1,0 +1,16 @@
+{
+  "name": "field",
+  "stroke": "hair",
+  "elevation": "flat",
+  "corner": "sharp",
+  "depth": "flat",
+  "texture": "dither",
+  "glow": "bloom",
+  "colorMode": "tonal",
+  "label": "mono-caps",
+  "type": "standard",
+  "motion": "ambient",
+  "tempo": "languid",
+  "stagger": "even",
+  "motif": "none"
+}

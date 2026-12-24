@@ -1,0 +1,10 @@
+{
+  "title": "Signal from noise",
+  "label": "Noisy API traffic — requests, traces and logs — wanders across the left of the frame, passes a dotted gate, and leaves as evenly spaced straight lanes carrying packets, grouped, routed and alerted.",
+  "eyebrow": "PULSEBOARD · API OBSERVABILITY",
+  "heading": "Noisy traffic in.\nOne clear signal out.",
+  "inLabel": "Requests · traces · logs",
+  "outLabel": "Grouped · routed · alerted",
+  "strands": 14,
+  "gate": 0.56
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Reelveta 白页 Blank Studio · 重做第一阶段关键屏原型（示例数据，前端模拟）">
+  <title>Reelveta · 白页 Blank Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="design-system/tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到主要内容</a>
+  <header class="topbar" id="siteHeader"></header>
+  <main id="app" class="app" tabindex="-1"></main>
+  <footer class="site-footer" id="siteFooter"></footer>
+  <nav class="tabbar" id="tabbar" aria-label="移动端主导航"></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+
+  <script src="data.js" defer></script>
+  <script src="app-core.js" defer></script>
+  <script src="app-views-home.js" defer></script>
+  <script src="app-views-workspace.js" defer></script>
+  <script src="app-views-flow.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

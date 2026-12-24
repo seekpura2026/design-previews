@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design · 原型交付预览</title>
+<style>
+  :root { color-scheme: light; --paper:#F4F6F4; --surface:#fff; --ink:#14181C; --muted:#5E6A72; --line:#D7DEDB; --accent:#1B4FD8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 40px 20px 64px; }
+  header p.eyebrow { margin:0 0 8px; color:var(--accent); font: 600 12px/1.4 ui-monospace, monospace; letter-spacing:.12em; }
+  h1 { margin:0 0 8px; font-size: 30px; line-height:1.25; }
+  .sub { margin:0 0 12px; color:var(--muted); max-width: 72ch; }
+  .meta { margin:0 0 28px; color:var(--muted); font-size:13px; }
+  .meta a { color:var(--accent); }
+  .grid { display:grid; gap:16px; }
+  @media (min-width: 760px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  a.card { display:block; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:10px; text-decoration:none; color:inherit; }
+  a.card:hover { border-color:var(--accent); }
+  .k { font: 600 11px/1.4 ui-monospace, monospace; color:var(--muted); letter-spacing:.08em; }
+  h2 { margin:8px 0; font-size:18px; }
+  .desc { margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .open { color:var(--accent); font-weight:600; }
+  h2.sec { margin:32px 0 12px; font-size:20px; }
+  h2.sec span { display:block; margin-top:4px; color:var(--muted); font-size:13px; font-weight:400; }
+  footer { margin-top:36px; color:var(--muted); font-size:13px; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">DESIGN / DELIVERY</p>
+    <h1>原型交付预览</h1>
+    <p class="sub">验收通过的静态原型，按类别存放。每个原型是类别目录下的一个子目录；打开即可交互预览（桌面与移动端均可）。</p>
+    <p class="meta">更新：2026-12-25 · <a href="https://github.com/seekpura2026/design-previews">仓库 seekpura2026/design-previews</a> · 局域网即时预览：<a href="http://192.168.1.2:8080/">http://192.168.1.2:8080/</a></p>
+  </header>
+  <section>
+    <h2 class="sec">落地页 / 宣传页 <span>landing/ · 1 个原型</span></h2>
+    <div class="grid">
+      <a class="card" href="./landing/tide-reading-club/">
+        <div class="k">LANDING / tide-reading-club</div>
+        <h2>潮汐读书会</h2>
+        <p class="desc">会员招募落地页 · 方向「潮汐刊物」· 单文件自包含</p>
+        <span class="open">打开原型 →</span>
+      </a>
+    </div>
+  </section>
+  <section>
+    <h2 class="sec">时间线动效 / 滚动叙事 <span>motion/ · 1 个原型</span></h2>
+    <div class="grid">
+      <a class="card" href="./motion/pulseboard/">
+        <div class="k">MOTION / pulseboard</div>
+        <h2>Pulseboard</h2>
+        <p class="desc">API 观测平台 · Signal Paper 动效场景 + 最小 landing hero</p>
+        <span class="open">打开原型 →</span>
+      </a>
+    </div>
+  </section>
+  <section>
+    <h2 class="sec">SaaS / 后台 / 工具 <span>apps/ · 2 个原型</span></h2>
+    <div class="grid">
+      <a class="card" href="./apps/reelveta-redo/">
+        <div class="k">APPS / reelveta-redo</div>
+        <h2>Reelveta · 白页 Blank Studio</h2>
+        <p class="desc">视频创作产品重做 · 1 个干净方向 · 首页 / 原创工作台 / 任务→作品 关键屏（附预算）· 桌面 1440 + 移动 390</p>
+        <span class="open">打开原型 →</span>
+      </a>
+      <a class="card" href="./apps/alertrule/">
+        <div class="k">APPS / alertrule</div>
+        <h2>AlertRule</h2>
+        <p class="desc">告警规则设置页 · shadcn 语义令牌 · 状态与无障碍验收</p>
+        <span class="open">打开原型 →</span>
+      </a>
+    </div>
+  </section>
+  <footer>只发布验收通过的静态产物；不带验证脚本、截图、证据与过程文档。新原型验收后由部署脚本自动加入本页。</footer>
+</main>
+</body>
+</html>

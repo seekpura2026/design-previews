@@ -1,0 +1,38 @@
+/* Reelveta · 白页 Blank Studio · 设计令牌真源（tokens.json 同步） */
+:root {
+  --rv-bg: #F0F2F6;
+  --rv-surface: #FFFFFF;
+  --rv-surface-2: #F6F8FB;
+  --rv-surface-3: #E8ECF3;
+  --rv-ink: #10141B;
+  --rv-ink-2: #3B4654;
+  --rv-muted: #566273;
+  --rv-line: #D9DFE8;
+  --rv-line-strong: #7E8B9E;
+  --rv-accent: #2547E8;
+  --rv-accent-hover: #1D39C7;
+  --rv-on-accent: #FFFFFF;
+  --rv-accent-wash: #E8ECFF;
+  --rv-accent-wash-strong: #DCE3FF;
+  --rv-error: #B83A2B;
+  --rv-error-hover: #9E2E22;
+  --rv-on-error: #FFFFFF;
+  --rv-error-wash: #FBEDEA;
+  --rv-error-line: #EBC3BC;
+  --rv-media-bg: #0D1016;
+  --rv-media-surface: #171C25;
+  --rv-media-border: rgba(240, 244, 250, .16);
+  --rv-media-text: #F3F5F8;
+  --rv-media-muted: #A9B3C2;
+  --rv-focus: #2547E8;
+  --rv-focus-media: #FFFFFF;
+  --rv-radius-sm: 6px;
+  --rv-radius-md: 10px;
+  --rv-radius-lg: 14px;
+  --rv-shadow: 0 22px 54px -34px rgba(16, 20, 27, .32);
+  --rv-font-sans: "HarmonyOS Sans SC", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --rv-font-mono: "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, "Noto Sans Mono CJK SC", "DejaVu Sans Mono", monospace;
+  --rv-topbar-h: 64px;
+  --rv-max: 1120px;
+  --rv-ease: cubic-bezier(.2, .7, .2, 1);
+}
