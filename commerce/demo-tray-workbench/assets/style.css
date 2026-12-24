@@ -13,6 +13,31 @@ a{color:#1d4ed8}
 .nav a.sub{display:block;text-decoration:none;color:#3f3f46;font-size:12.8px;padding:4px 8px 4px 20px;border-radius:7px;margin:1px 0}
 .nav a:hover{background:var(--soft)}
 .nav a.active,.nav .top.active{background:var(--ink);color:#fff}
+.nav details{margin:1px 0}
+.nav details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px}
+.nav details>summary::-webkit-details-marker{display:none}
+.nav details>summary::before{content:"▸";font-size:10px;color:#a1a1aa;width:10px;flex:none}
+.nav details[open]>summary::before{content:"▾"}
+.nav-group>summary{font-size:12.8px;font-weight:650;padding:6px 7px;border-radius:7px;color:#18181b}
+.nav-group>summary:hover{background:var(--soft)}
+.nav-collection{margin:1px 0 4px 9px;padding-left:7px;border-left:1px solid var(--line)}
+.nav-collection>summary{font-size:12.2px;color:var(--muted);padding:4px 5px}
+.nav a.sub{padding:4px 8px 4px 16px}
+.nav-expand{display:block;width:100%;margin:10px 0 0;padding:5px 8px;font:inherit;font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:7px;cursor:pointer;text-align:center}
+.nav-expand:hover{background:var(--soft);color:var(--ink)}
+.doc{margin:4px 0 14px}
+.doc-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:12px 0 4px}
+.doc-actions{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.docbtn{font:inherit;font-size:11.5px;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:7px;padding:3px 8px;cursor:pointer}
+.docbtn:hover{background:var(--soft);color:var(--ink)}
+.doc details.raw{margin:8px 0 0;border-top:1px dashed var(--line);padding-top:6px}
+.doc details.raw>summary{font-size:11.8px;color:var(--muted);cursor:pointer}
+.doc details.raw pre{margin-top:6px;white-space:pre-wrap;word-break:break-word;font-size:12px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px}
+.pager a{text-decoration:none}
+.pager span{flex:1}
+.xref{border-bottom:1px dotted #a1a1aa;cursor:help}
+
 .main{flex:1;min-width:0;padding:16px 24px 70px;max-width:1060px}
 .topbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .title h1{font-size:19px;margin:0}
