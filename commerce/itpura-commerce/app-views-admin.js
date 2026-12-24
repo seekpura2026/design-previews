@@ -34,6 +34,7 @@
             <button type="button" class="linklike linklike-dark" data-action="reset">重置演示</button>
           </div>
         </div>
+        ${IT.mobileNav('admin', IT.cartCount(), 'mnav-admin')}
       </aside>
       <div class="admin-main">
         <div class="admin-content">${content}</div>

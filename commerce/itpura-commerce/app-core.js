@@ -79,7 +79,8 @@
     chevron: '<path d="M9 6l6 6-6 6"/>',
     down: '<path d="M6 9l6 6 6-6"/>',
     spark: '<path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6L12 3z"/>',
-    key: '<circle cx="8" cy="14" r="4"/><path d="M11 11l8.5-8.5M16 6l2.5 2.5M13.5 8.5l2 2"/>'
+    key: '<circle cx="8" cy="14" r="4"/><path d="M11 11l8.5-8.5M16 6l2.5 2.5M13.5 8.5l2 2"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
   };
   function icon(name, cls) {
     const p = ICONS[name] || '';
@@ -259,7 +260,27 @@
   function cartCount() { return state.cart.reduce((n, g) => n + (g.qty || 0), 0); }
 
   function cartBtn(cartBadge, active) {
-    return `<a class="cart-btn${active ? ' is-active' : ''}" href="#/cart" aria-label="购物车，${cartBadge} 件"><span>购物车</span>${cartBadge ? `<span class="cart-count">${cartBadge}</span>` : ''}</a>`;
+    return `<a class="cart-btn${active ? ' is-active' : ''}" href="#/cart" aria-label="购物车，${cartBadge} 件">${icon('cart', 'cart-ico')}<span class="cart-label">购物车</span>${cartBadge ? `<span class="cart-count">${cartBadge}</span>` : ''}</a>`;
+  }
+
+  /* 移动端主导航（≤820 显示；桌面隐藏）。<details>/<summary> 原生可开合，无 JS 时仍可用；
+     activeKey: product | account | admin | cart（其余为空 = 无 active）。 */
+  function mobileNav(activeKey, cartBadge, extraClass) {
+    const items = [
+      { key: 'product', href: '#/products/mac-mini-m4', label: '配置 Mac mini' },
+      { key: 'account', href: '#/account', label: '客户中心' },
+      { key: 'admin', href: '#/admin', label: '经营后台' },
+      { key: 'cart', href: '#/cart', label: '购物车' }
+    ];
+    return `<details class="mnav${extraClass ? ' ' + extraClass : ''}" id="mobileNav">
+      <summary class="mnav-btn" aria-label="打开导航菜单" aria-controls="mnavPanel" aria-expanded="false">${icon('menu')}<span class="mnav-btn-text">菜单</span></summary>
+      <nav class="mnav-panel" id="mnavPanel" aria-label="移动端主导航">
+        ${items.map(it => {
+          const on = activeKey === it.key;
+          return `<a class="mnav-link${on ? ' is-active' : ''}" href="${it.href}"${on ? ' aria-current="page"' : ''}><span class="mnav-label">${it.label}</span>${it.key === 'cart' && cartBadge ? `<span class="cart-count">${cartBadge}</span>` : ''}</a>`;
+        }).join('')}
+      </nav>
+    </details>`;
   }
 
   function renderChrome(route) {
@@ -276,6 +297,7 @@
     header.hidden = false;
     footer.hidden = false;
     const activeStore = route.name === 'product' ? 'product' : (route.name === 'cart' ? 'cart' : '');
+    const mobileActive = route.surface === 'account' ? 'account' : activeStore;
     if (route.surface === 'store') {
       header.innerHTML = `
         <div class="topbar">
@@ -289,6 +311,7 @@
             <div class="topbar-actions">
               <a class="mobile-link" href="#/account">客户中心</a>
               ${cartBtn(cartBadge, activeStore === 'cart')}
+              ${mobileNav(activeStore, cartBadge)}
             </div>
           </div>
         </div>`;
@@ -330,6 +353,7 @@
             <div class="topbar-actions">
               ${cartBtn(cartBadge, false)}
               <span class="user-chip"><span class="avatar" aria-hidden="true">${esc(D.user.name.slice(0, 1))}</span><span class="user-name">${esc(D.user.name)}</span></span>
+              ${mobileNav(mobileActive, cartBadge)}
             </div>
           </div>
         </div>
@@ -453,7 +477,7 @@
 
   window.IT = {
     D, state, $, $$, esc, money, moneyShort, later, clearTimers, showToast, hideToast, announce,
-    icon, stageArt, wordmark, quoteGroup, cartTotals, cartCount, skuOf, productOf, regionOf,
+    icon, stageArt, wordmark, mobileNav, quoteGroup, cartTotals, cartCount, skuOf, productOf, regionOf,
     findOrder, findService, findRefund, servicesByCustomer, ordersByCustomer, refundsByService,
     parseRoute, renderChrome, renderRoute, go, resetDemo, openSheet, closeSheet, setSheetBody,
     handleSheetClose

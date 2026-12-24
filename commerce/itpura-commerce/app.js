@@ -8,6 +8,27 @@
   const $$ = IT.$$;
   let drawerRefundId = null;
 
+  /* ================= mobile nav (details/summary, ≤820 / admin ≤980) =================
+     Native <details> handles click/Enter/Space and works without JS. JS only keeps
+     aria-expanded in sync and adds Esc / click-outside / route-change closing. */
+  function mnavSummary(details) { return details ? details.querySelector('summary.mnav-btn') : null; }
+  function syncMnav(details) {
+    if (!details || !details.matches || !details.matches('details.mnav')) return;
+    const s = mnavSummary(details);
+    if (s) s.setAttribute('aria-expanded', details.open ? 'true' : 'false');
+  }
+  function closeMnav(details, focusBtn) {
+    if (!details) return;
+    details.removeAttribute('open');
+    syncMnav(details);
+    if (focusBtn) { const s = mnavSummary(details); if (s) s.focus({ preventScroll: true }); }
+  }
+  function closeOpenMnavs(exceptTarget) {
+    document.querySelectorAll('details.mnav[open]').forEach(d => {
+      if (!exceptTarget || !d.contains(exceptTarget)) closeMnav(d, false);
+    });
+  }
+
   function nowLabel() { return D.today + ' 15:20'; }
   function svcTitle(s) { return s.kind === 'device' ? `${s.name} · ${s.unitLabel}` : s.name; }
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -779,6 +800,13 @@
   });
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.defaultPrevented) {
+      const sheet = $('#sheet');
+      if (sheet && sheet.open) return; // native dialog owns Esc when open
+      const open = document.querySelector('details.mnav[open]');
+      if (open) { e.preventDefault(); closeMnav(open, true); }
+      return;
+    }
     const tab = e.target.closest && e.target.closest('.tabs [role="tab"]');
     if (!tab) return;
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
@@ -798,7 +826,27 @@
     if (btn) btn.focus({ preventScroll: true });
   });
 
+  document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (d && d.matches && d.matches('details.mnav')) syncMnav(d);
+  }, true);
+
   document.addEventListener('click', e => {
+    // Mobile nav: summary toggles natively — sync aria-expanded after the default action runs.
+    const mnavBtn = e.target.closest && e.target.closest('summary.mnav-btn');
+    if (mnavBtn) {
+      const d = mnavBtn.closest('details.mnav');
+      setTimeout(() => syncMnav(d), 0);
+      return;
+    }
+    const mnavLink = e.target.closest && e.target.closest('.mnav-panel a');
+    if (mnavLink) {
+      // Close immediately (also covers clicking the link for the current route, where no hashchange fires);
+      // the hash default action still navigates.
+      closeMnav(mnavLink.closest('details.mnav'), false);
+    } else {
+      closeOpenMnavs(e.target);
+    }
     // Skip link: the router owns the hash, so never let href="#app" become a route (it would 404).
     const skip = e.target.closest && e.target.closest('a.skip-link');
     if (skip) {
