@@ -1,0 +1,128 @@
+/* ============================================================================
+   ITPURA Pitch Deck · 长明 Always-On — design tokens
+   来源：ITPURA v3.0.0（ITPURA Commerce design-system/tokens.json，权威来源）
+   deck 增量：v1.0.1-deck（类 PPT 画幅 / 远读字阶 / 安全区 / 动效；文案与版面修订 r1.0.1，令牌值同 v1.0.0-deck）
+   说明：v3 原始颜色、字体、圆角、阴影、动效令牌原样复制，未改动任何值；
+         deck 增量只新增布局/字阶变量，不新增颜色、不新增第四字体声部。
+   ============================================================================ */
+:root {
+  /* color — cool aluminum paper + single green signal ladder + deep green-black chamber + error-only red */
+  --it-canvas: #F2F3F4;
+  --it-surface: #FFFFFF;
+  --it-sunk: #E8EAEC;
+  --it-ink: #121416;
+  --it-ink-2: #4A4F55;
+  --it-ink-3: #666C72;
+  --it-line: #D8DBDE;
+  --it-line-strong: #7C8288;
+  --it-focus: #0E6B4E;
+  --it-focus-dark: #ECEDEE;
+
+  --it-accent: #0E6B4E;
+  --it-accent-hover: #0A563E;
+  --it-accent-wash: #E4F0EA;
+  --it-accent-bright: #63D6A5;
+  --it-on-accent: #FFFFFF;
+
+  --it-chamber: #0C1412;
+  --it-chamber-2: #15201D;
+  --it-chamber-chip: #123024;
+  --it-chamber-line: #24302B;
+  --it-on-dark: #ECEDEE;
+  --it-on-dark-2: #9CA1A6;
+  --it-on-dark-muted: #C9CDD1;
+
+  --it-error: #A63B2B;
+  --it-error-wash: #FBEDEA;
+
+  /* hardware aluminum (SVG illustration only) */
+  --it-hw-top-1: #FDFEFE;
+  --it-hw-top-2: #E9ECEF;
+  --it-hw-top-3: #CDD2D8;
+  --it-hw-top-4: #B3BAC1;
+  --it-hw-side-1: #E3E6E9;
+  --it-hw-side-2: #BEC4CA;
+  --it-hw-side-3: #7B828A;
+  --it-hw-port: #1A1E22;
+  --it-hw-etch: #6B7278;
+
+  /* type — strictly 3 voices: serif (home H1 only) / sans / mono */
+  --it-font-serif: "Noto Serif SC", "Noto Serif CJK SC", "Noto Serif HK", "Songti SC", "STSong", serif;
+  --it-font-sans: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  --it-font-mono: "Noto Sans Mono", "Noto Sans Mono CJK SC", "DejaVu Sans Mono", "SF Mono", ui-monospace, monospace;
+
+  --it-text-xs: 12px;   /* micro / labels 12/16 */
+  --it-text-sm: 13px;   /* small 13/20 */
+  --it-text-base: 15px; /* body 15/26 */
+  --it-text-md: 16px;
+  --it-text-lg: 17px;   /* lead 17/30 */
+  --it-text-xl: 22px;   /* card title 22/28 */
+  --it-text-2xl: 30px;  /* section title 30/36 */
+  --it-text-3xl: 36px;
+  --it-text-4xl: 44px;  /* product / page title 44/50 */
+  --it-display: 64px;   /* homepage H1 64/76, letter-spacing -0.6px */
+  --it-display-m: 32px; /* mobile H1 32/42, letter-spacing -0.3px */
+
+  /* layout */
+  --it-max: 1280px;
+  --it-gutter: 36px;
+  --it-gutter-m: 20px;
+  --it-header-h: 72px;
+  --it-header-m: 56px;
+  --it-rail-w: 240px;
+  --it-touch: 44px;
+  --it-s1: 4px;
+  --it-s2: 8px;
+  --it-s3: 12px;
+  --it-s4: 16px;
+  --it-s5: 20px;
+  --it-s6: 24px;
+  --it-s8: 32px;
+  --it-s10: 40px;
+  --it-s12: 48px;
+  --it-s16: 64px;
+  --it-s20: 80px;
+  --it-s24: 96px;
+  --it-s32: 128px;
+
+  /* shape */
+  --it-r-chip: 4px;
+  --it-r-control: 8px;
+  --it-r-card: 12px;
+  --it-r-stage: 20px;
+  --it-r-pill: 999px;
+  --it-shadow-card: 0 10px 24px rgba(12, 20, 18, .08);
+  --it-shadow-sheet: 0 24px 64px rgba(12, 20, 18, .24);
+
+  /* motion */
+  --it-t-fast: 140ms;
+  --it-t-base: 240ms;
+  --it-t-slow: 600ms;
+  --it-ease: cubic-bezier(.2, .6, .2, 1);
+  /* ============================================================
+     Deck increment v1.0.1-deck (ITPURA Pitch Deck · 类 PPT · 文案修订，令牌值未改)
+     Source: ITPURA v3.0.0 tokens (above) — no new colors, no 4th voice.
+     Logical canvas 1280×720; 1920×1080 projection = ×1.5 effective.
+     ============================================================ */
+  --deck-w: 1280px;
+  --deck-h: 720px;
+  --deck-pad-x: 72px;       /* content safe area left/right (≥64 logical → 108px @1920) */
+  --deck-pad-top: 44px;
+  --deck-foot-bottom: 46px; /* footer text bottom ≥46 logical → ≥69px @1920 */
+  --deck-title: 45px;       /* Sans takeaway title → 67.5px effective */
+  --deck-title-lg: 62px;    /* Serif statement P1 → 93px effective */
+  --deck-title-closing: 60px; /* Serif statement P10 → 90px effective */
+  --deck-quote: 44px;       /* Sans SemiBold quote P7 → 66px effective */
+  --deck-lead: 24px;        /* body / lead → 36px effective */
+  --deck-body: 24px;        /* body / supports → 36px effective */
+  --deck-cell: 23px;        /* table / ticket rows → 34.5px effective */
+  --deck-kicker: 18px;
+  --deck-meta: 14.5px;      /* header / footer → 21.75px effective */
+  --deck-note: 15px;        /* small notes → 22.5px effective (non-decisive) */
+  --deck-big: 98px;         /* ledger amount P5 → 147px effective */
+  --deck-big-closing: 66px; /* ledger amount P10 → 99px effective */
+  --deck-r-stage: 16px;
+  --deck-r-panel: 12px;
+  --deck-fade: 140ms;
+  --deck-shift: 8px;
+}
